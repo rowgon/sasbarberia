@@ -1,0 +1,18 @@
+{
+  "name": "BarberOS — Gestión de Barbería",
+  "short_name": "BarberOS",
+  "description": "Sistema integral de gestión para barberías modernas: agenda, punto de venta, caja, inventario y personal.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#171717",
+  "theme_color": "#C47B4A",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

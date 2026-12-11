@@ -1,0 +1,123 @@
+@import "tailwindcss";
+
+:root {
+  --bg-base: #171717;
+  --bg-sidebar: #202020;
+  --bg-surface: #252525;
+  --bg-elevated: #303030;
+  --primary: #C47B4A;
+  --primary-hover: #D48B5A;
+  --primary-muted: #3D2719;
+  --text-primary: #F4EFE8;
+  --text-secondary: #A7A19A;
+  --border: #383838;
+  --border-subtle: #2B2B2B;
+  --success: #4E9B78;
+  --success-muted: #1D3329;
+  --warning: #D9A441;
+  --warning-muted: #382C16;
+  --danger: #D65F5F;
+  --danger-muted: #3A1E1E;
+}
+
+@theme inline {
+  --color-background: #171717;
+  --color-bg-base: #171717;
+  --color-on-background: #F4EFE8;
+  --color-sidebar: #202020;
+  --color-bg-sidebar: #202020;
+  --color-on-sidebar: #F4EFE8;
+  --color-surface: #252525;
+  --color-bg-surface: #252525;
+  --color-on-surface: #F4EFE8;
+  --color-surface-elevated: #303030;
+  --color-bg-elevated: #303030;
+  --color-on-surface-elevated: #F4EFE8;
+
+  --color-primary: #C47B4A;
+  --color-on-primary: #171717;
+  --color-primary-hover: #D48B5A;
+  --color-primary-muted: #3D2719;
+
+  --color-text-primary: #F4EFE8;
+  --color-text-secondary: #A7A19A;
+  --color-border: #383838;
+  --color-border-subtle: #2B2B2B;
+
+  --color-success: #4E9B78;
+  --color-on-success: #171717;
+  --color-success-muted: #1D3329;
+  --color-warning: #D9A441;
+  --color-on-warning: #171717;
+  --color-warning-muted: #382C16;
+  --color-danger: #D65F5F;
+  --color-on-danger: #171717;
+  --color-danger-muted: #3A1E1E;
+  --color-neutral-muted: #303030;
+
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--font-manrope), system-ui, sans-serif;
+  --font-headline: var(--font-manrope), system-ui, sans-serif;
+  --font-title: var(--font-manrope), system-ui, sans-serif;
+  --font-body: var(--font-inter), system-ui, sans-serif;
+  --font-label: var(--font-inter), system-ui, sans-serif;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-control: 10px;
+  --radius-lg: 14px;
+  --radius-card: 14px;
+  --radius-xl: 18px;
+  --radius-full: 9999px;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--bg-base);
+    color: var(--text-primary);
+    font-family: var(--font-inter), system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-display,
+  .font-headline,
+  .font-title {
+    font-family: var(--font-manrope), system-ui, sans-serif;
+  }
+
+  select {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    background-image: none;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle Warm Obsidian scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #171717;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #383838;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #4e4a46;
+}
