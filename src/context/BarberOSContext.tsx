@@ -637,39 +637,36 @@ interface BarberOSContextValue {
 const BarberOSContext = createContext<BarberOSContextValue | undefined>(undefined);
 
 export function BarberOSProvider({ children }: { children: React.ReactNode }) {
-  const persisted = loadPersistedState();
-
-  const [activeBranchId, setActiveBranchId] = useState<BranchId>(
-    persisted.activeBranchId ?? 'centro'
-  );
-  const [barbers, setBarbers] = useState<Barber[]>(
-    persisted.barbers ?? INITIAL_BARBERS
-  );
-  const [services, setServices] = useState<Service[]>(
-    persisted.services ?? INITIAL_SERVICES
-  );
-  const [products, setProducts] = useState<Product[]>(
-    persisted.products ?? INITIAL_PRODUCTS
-  );
-  const [customers, setCustomers] = useState<Customer[]>(
-    persisted.customers ?? INITIAL_CUSTOMERS
-  );
-  const [appointments, setAppointments] = useState<Appointment[]>(
-    persisted.appointments ?? INITIAL_APPOINTMENTS
-  );
-  const [sales, setSales] = useState<Sale[]>(persisted.sales ?? INITIAL_SALES);
-  const [cashRegister, setCashRegister] = useState<CashRegisterState>(
-    persisted.cashRegister ?? INITIAL_CASH_REGISTER
-  );
-  const [attendance, setAttendance] = useState<AttendanceRecord[]>(
-    persisted.attendance ?? INITIAL_ATTENDANCE
-  );
-  const [notifications, setNotifications] = useState<NotificationItem[]>(
-    persisted.notifications ?? INITIAL_NOTIFICATIONS
-  );
+  const [activeBranchId, setActiveBranchId] = useState<BranchId>('centro');
+  const [barbers, setBarbers] = useState<Barber[]>(INITIAL_BARBERS);
+  const [services, setServices] = useState<Service[]>(INITIAL_SERVICES);
+  const [products, setProducts] = useState<Product[]>(INITIAL_PRODUCTS);
+  const [customers, setCustomers] = useState<Customer[]>(INITIAL_CUSTOMERS);
+  const [appointments, setAppointments] = useState<Appointment[]>(INITIAL_APPOINTMENTS);
+  const [sales, setSales] = useState<Sale[]>(INITIAL_SALES);
+  const [cashRegister, setCashRegister] = useState<CashRegisterState>(INITIAL_CASH_REGISTER);
+  const [attendance, setAttendance] = useState<AttendanceRecord[]>(INITIAL_ATTENDANCE);
+  const [notifications, setNotifications] = useState<NotificationItem[]>(INITIAL_NOTIFICATIONS);
+  const [isHydrated, setIsHydrated] = useState(false);
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
+    const persisted = loadPersistedState();
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (persisted.activeBranchId) setActiveBranchId(persisted.activeBranchId);
+    if (persisted.barbers) setBarbers(persisted.barbers);
+    if (persisted.services) setServices(persisted.services);
+    if (persisted.products) setProducts(persisted.products);
+    if (persisted.customers) setCustomers(persisted.customers);
+    if (persisted.appointments) setAppointments(persisted.appointments);
+    if (persisted.sales) setSales(persisted.sales);
+    if (persisted.cashRegister) setCashRegister(persisted.cashRegister);
+    if (persisted.attendance) setAttendance(persisted.attendance);
+    if (persisted.notifications) setNotifications(persisted.notifications);
+    setIsHydrated(true);
+  }, []);
+
+  useEffect(() => {
+    if (!isHydrated || typeof window === 'undefined') return;
     const state: PersistedState = {
       activeBranchId,
       barbers,
@@ -684,6 +681,7 @@ export function BarberOSProvider({ children }: { children: React.ReactNode }) {
     };
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   }, [
+    isHydrated,
     activeBranchId,
     barbers,
     services,

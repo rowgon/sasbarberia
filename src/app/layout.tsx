@@ -41,8 +41,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es" className={`${manrope.variable} ${inter.variable} dark`}>
-      <body className="min-h-screen bg-[#171717] text-[#F4EFE8] font-body antialiased selection:bg-[#C47B4A] selection:text-[#171717]">
+    <html lang="es" suppressHydrationWarning className={`${manrope.variable} ${inter.variable} dark`}>
+      <body
+        suppressHydrationWarning
+        className="min-h-screen bg-[#171717] text-[#F4EFE8] font-body antialiased selection:bg-[#C47B4A] selection:text-[#171717]"
+      >
         <LocaleProvider>
           <AuthProvider>
             <ToastProvider>

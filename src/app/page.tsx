@@ -365,10 +365,11 @@ export default function DashboardPage() {
             </Button>
           )}
           {row.status === 'completed' && (
-            <Link href="/pos">
-              <Button size="sm" variant="ghost">
-                {locale === 'es' ? 'Cobrar' : 'Checkout'}
-              </Button>
+            <Link
+              href="/pos"
+              className="inline-flex items-center justify-center rounded-[10px] transition-all duration-120 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C47B4A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#171717] bg-transparent text-[#A7A19A] hover:text-[#F4EFE8] hover:bg-[#303030] border border-transparent font-medium h-8 px-3 text-xs gap-1.5"
+            >
+              {locale === 'es' ? 'Cobrar' : 'Checkout'}
             </Link>
           )}
         </div>
@@ -745,23 +746,19 @@ export default function DashboardPage() {
               >
                 {t('action_new_appointment')}
               </Button>
-              <Link href="/pos" className="w-full">
-                <Button
-                  variant="secondary"
-                  className="w-full justify-start"
-                  leftIcon={<ShoppingBag className="w-4 h-4 text-[#C47B4A]" />}
-                >
-                  {t('action_new_sale')}
-                </Button>
+              <Link
+                href="/pos"
+                className="w-full inline-flex items-center justify-start rounded-[10px] transition-all duration-120 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C47B4A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#171717] bg-[#303030] text-[#F4EFE8] border border-[#383838] hover:bg-[#252525] hover:border-[#C47B4A]/60 font-medium h-10 px-4 text-sm gap-2"
+              >
+                <ShoppingBag className="w-4 h-4 text-[#C47B4A]" />
+                {t('action_new_sale')}
               </Link>
-              <Link href="/clientes" className="w-full">
-                <Button
-                  variant="secondary"
-                  className="w-full justify-start"
-                  leftIcon={<UserPlus className="w-4 h-4 text-[#C47B4A]" />}
-                >
-                  {t('action_add_customer')}
-                </Button>
+              <Link
+                href="/clientes"
+                className="w-full inline-flex items-center justify-start rounded-[10px] transition-all duration-120 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C47B4A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#171717] bg-[#303030] text-[#F4EFE8] border border-[#383838] hover:bg-[#252525] hover:border-[#C47B4A]/60 font-medium h-10 px-4 text-sm gap-2"
+              >
+                <UserPlus className="w-4 h-4 text-[#C47B4A]" />
+                {t('action_add_customer')}
               </Link>
             </div>
             {lowStockProducts.length > 0 && (
