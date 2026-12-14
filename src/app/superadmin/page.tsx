@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
   Activity,
@@ -253,6 +253,19 @@ export default function SuperadminPage() {
 
   const [activeTab, setActiveTab] = useState<SuperadminTab>('tenants');
   const [tenants, setTenants] = useState<TenantRecord[]>(INITIAL_TENANTS);
+
+  useEffect(() => {
+    fetch('/api/tenants')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: TenantRecord[] | null) => {
+        if (Array.isArray(data) && data.length > 0) {
+          setTenants(data);
+        }
+      })
+      .catch(() => {
+        // Keep fallback seed if API is unavailable
+      });
+  }, []);
   const [invoices, setInvoices] = useState<InvoiceRecord[]>(INITIAL_INVOICES);
   const [plans, setPlans] = useState<PlanConfig[]>(INITIAL_PLANS);
   const [auditLogs, setAuditLogs] = useState<AuditEntry[]>(INITIAL_AUDIT);
@@ -327,7 +340,7 @@ export default function SuperadminPage() {
     };
   }, [tenants, invoices]);
 
-  const toggleStatus = (tenant: TenantRecord) => {
+  const toggleStatus = async (tenant: TenantRecord) => {
     const nextStatus: TenantStatus = tenant.status === 'suspended' ? 'active' : 'suspended';
     setTenants((prev) =>
       prev.map((t) =>
@@ -340,6 +353,11 @@ export default function SuperadminPage() {
           : t
       )
     );
+    await fetch('/api/tenants', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: tenant.id, status: nextStatus }),
+    }).catch(() => {});
     appendAudit(
       nextStatus === 'suspended' ? 'Cuenta suspendida manualmente' : 'Cuenta reactivada',
       tenant.name,
@@ -352,7 +370,7 @@ export default function SuperadminPage() {
     );
   };
 
-  const changePlan = (tenant: TenantRecord, plan: PlanTier) => {
+  const changePlan = async (tenant: TenantRecord, plan: PlanTier) => {
     setTenants((prev) =>
       prev.map((t) =>
         t.id === tenant.id
@@ -364,27 +382,53 @@ export default function SuperadminPage() {
           : t
       )
     );
+    await fetch('/api/tenants', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: tenant.id, plan }),
+    }).catch(() => {});
     appendAudit(`Cambio de plan a ${plan.toUpperCase()}`, tenant.name, 'info');
   };
 
-  const handleCreateTenant = (e: React.FormEvent) => {
+  const handleCreateTenant = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newName.trim() || !newOwner.trim()) return;
-    const created: TenantRecord = {
-      id: `tenant-${Date.now()}`,
-      name: newName.trim(),
-      owner: newOwner.trim(),
-      email: newEmail.trim() || 'admin@nueva-barberia.example',
-      city: newCity.trim() || 'CDMX',
-      plan: newPlan,
-      status: 'active',
-      branchesCount: 1,
-      employeesCount: 3,
-      monthlyFee: planPriceMap[newPlan],
-      appointmentsMonth: 0,
-      createdAt: '2026-12-03',
-    };
-    setTenants((prev) => [created, ...prev]);
+    let created: TenantRecord | null = null;
+    try {
+      const res = await fetch('/api/tenants', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: newName.trim(),
+          owner: newOwner.trim(),
+          email: newEmail.trim() || undefined,
+          city: newCity.trim() || undefined,
+          plan: newPlan,
+        }),
+      });
+      if (res.ok) {
+        created = (await res.json()) as TenantRecord;
+      }
+    } catch {
+      // Fallback below
+    }
+    if (!created) {
+      created = {
+        id: `tenant-${Date.now()}`,
+        name: newName.trim(),
+        owner: newOwner.trim(),
+        email: newEmail.trim() || 'admin@nueva-barberia.example',
+        city: newCity.trim() || 'CDMX',
+        plan: newPlan,
+        status: 'active',
+        branchesCount: 1,
+        employeesCount: 3,
+        monthlyFee: planPriceMap[newPlan],
+        appointmentsMonth: 0,
+        createdAt: new Date().toISOString().slice(0, 10),
+      };
+    }
+    setTenants((prev) => [created!, ...prev]);
     appendAudit(`Alta manual de tenant (${newPlan.toUpperCase()})`, created.name, 'info');
     setNewName('');
     setNewOwner('');

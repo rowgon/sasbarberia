@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import type {
   Appointment,
   Barber,
@@ -10,6 +12,24 @@ import type {
   Service,
   AttendanceRecord,
 } from '@/types/barberos';
+
+export type TenantPlanTier = 'basic' | 'pro' | 'premium';
+export type TenantStatus = 'active' | 'trial' | 'suspended';
+
+export interface TenantRecord {
+  id: string;
+  name: string;
+  owner: string;
+  email: string;
+  city: string;
+  plan: TenantPlanTier;
+  status: TenantStatus;
+  branchesCount: number;
+  employeesCount: number;
+  monthlyFee: number;
+  appointmentsMonth: number;
+  createdAt: string;
+}
 
 const TODAY_ISO = new Date().toISOString().slice(0, 10);
 
@@ -558,13 +578,111 @@ class ServerDB {
       type: 'cash',
     },
   ];
+
+  tenants: TenantRecord[] = [
+    {
+      id: 'tenant-1',
+      name: 'Barbería Clásica Roma',
+      owner: 'Mateo Silva',
+      email: 'admin@barberiaroma.example',
+      city: 'CDMX · Roma Norte',
+      plan: 'pro',
+      status: 'active',
+      branchesCount: 2,
+      employeesCount: 8,
+      monthlyFee: 1199,
+      appointmentsMonth: 412,
+      createdAt: '2026-04-12',
+    },
+    {
+      id: 'tenant-2',
+      name: 'El Caballero Studio',
+      owner: 'Rodrigo Chávez',
+      email: 'contacto@elcaballero.example',
+      city: 'Monterrey · San Pedro',
+      plan: 'premium',
+      status: 'active',
+      branchesCount: 5,
+      employeesCount: 22,
+      monthlyFee: 2499,
+      appointmentsMonth: 1180,
+      createdAt: '2026-02-08',
+    },
+    {
+      id: 'tenant-3',
+      name: 'Navaja & Estilo',
+      owner: 'Sebastián Mora',
+      email: 'hola@navajayestilo.example',
+      city: 'Guadalajara · Providencia',
+      plan: 'basic',
+      status: 'trial',
+      branchesCount: 1,
+      employeesCount: 3,
+      monthlyFee: 0,
+      appointmentsMonth: 96,
+      createdAt: '2026-11-24',
+    },
+    {
+      id: 'tenant-4',
+      name: 'The Grooming Club',
+      owner: 'Emiliano Garza',
+      email: 'ops@groomingclub.example',
+      city: 'CDMX · Polanco',
+      plan: 'premium',
+      status: 'active',
+      branchesCount: 4,
+      employeesCount: 16,
+      monthlyFee: 2499,
+      appointmentsMonth: 890,
+      createdAt: '2026-01-19',
+    },
+    {
+      id: 'tenant-5',
+      name: 'Barbería Norte 55',
+      owner: 'Héctor Paredes',
+      email: 'admin@norte55.example',
+      city: 'Querétaro · Centro',
+      plan: 'basic',
+      status: 'suspended',
+      branchesCount: 1,
+      employeesCount: 4,
+      monthlyFee: 499,
+      appointmentsMonth: 0,
+      createdAt: '2026-06-03',
+    },
+  ];
 }
+
+const DB_FILE_PATH = path.join(process.cwd(), '.data', 'barberos-db.json');
 
 let dbInstance: ServerDB | null = null;
 
+export function saveDB(): void {
+  if (!dbInstance) return;
+  try {
+    const dir = path.dirname(DB_FILE_PATH);
+    if (!fs.existsSync(dir)) {
+      fs.mkdirSync(dir, { recursive: true });
+    }
+    fs.writeFileSync(DB_FILE_PATH, JSON.stringify(dbInstance, null, 2), 'utf-8');
+  } catch {
+    // Fallback gracefully in read-only serverless environments
+  }
+}
+
 export function getDB(): ServerDB {
   if (!dbInstance) {
-    dbInstance = new ServerDB();
+    const fresh = new ServerDB();
+    try {
+      if (fs.existsSync(DB_FILE_PATH)) {
+        const raw = fs.readFileSync(DB_FILE_PATH, 'utf-8');
+        const parsed = JSON.parse(raw) as Partial<ServerDB>;
+        Object.assign(fresh, parsed);
+      }
+    } catch {
+      // Use default seed if disk snapshot is unreadable
+    }
+    dbInstance = fresh;
   }
   return dbInstance;
 }

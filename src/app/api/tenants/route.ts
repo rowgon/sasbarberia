@@ -1,35 +1,78 @@
 import { NextResponse } from 'next/server';
-import { getDB } from '@/lib/db';
-import type { Branch } from '@/types/barberos';
+import { getDB, saveDB, type TenantPlanTier, type TenantRecord, type TenantStatus } from '@/lib/db';
 
-interface CreateBranchBody {
+const PLAN_PRICES: Record<TenantPlanTier, number> = {
+  basic: 499,
+  pro: 1199,
+  premium: 2499,
+};
+
+interface CreateTenantBody {
   name: string;
-  address: string;
-  phone: string;
-  openHours: string;
+  owner: string;
+  email?: string;
+  city?: string;
+  plan?: TenantPlanTier;
+}
+
+interface UpdateTenantBody {
+  id: string;
+  plan?: TenantPlanTier;
+  status?: TenantStatus;
 }
 
 export async function GET() {
   const db = getDB();
-  return NextResponse.json(db.branches.map((b) => ({
-    id: b.id,
-    name: b.name,
-    address: b.address,
-    phone: b.phone,
-    openHours: b.openHours,
-  })));
+  return NextResponse.json(db.tenants);
 }
 
 export async function POST(req: Request) {
   const db = getDB();
-  const body = (await req.json()) as CreateBranchBody;
-  const newBranch: Branch = {
-    id: 'centro' as const,
-    lat: 19.4184,
-    lng: -99.1618,
-    geofenceRadiusM: 120,
-    ...body,
+  const body = (await req.json()) as CreateTenantBody;
+  if (!body.name?.trim() || !body.owner?.trim()) {
+    return NextResponse.json({ error: 'Name and owner are required' }, { status: 400 });
+  }
+
+  const plan: TenantPlanTier = body.plan ?? 'pro';
+  const created: TenantRecord = {
+    id: `tenant-${Date.now()}`,
+    name: body.name.trim(),
+    owner: body.owner.trim(),
+    email: body.email?.trim() || 'admin@nueva-barberia.example',
+    city: body.city?.trim() || 'CDMX',
+    plan,
+    status: 'active',
+    branchesCount: 1,
+    employeesCount: 3,
+    monthlyFee: PLAN_PRICES[plan],
+    appointmentsMonth: 0,
+    createdAt: new Date().toISOString().slice(0, 10),
   };
-  db.branches.push(newBranch);
-  return NextResponse.json(newBranch, { status: 201 });
+
+  db.tenants.unshift(created);
+  saveDB();
+  return NextResponse.json(created, { status: 201 });
+}
+
+export async function PATCH(req: Request) {
+  const db = getDB();
+  const body = (await req.json()) as UpdateTenantBody;
+  const idx = db.tenants.findIndex((t) => t.id === body.id);
+  if (idx === -1) {
+    return NextResponse.json({ error: 'Tenant not found' }, { status: 404 });
+  }
+
+  const current = db.tenants[idx];
+  const nextPlan = body.plan ?? current.plan;
+  const nextStatus = body.status ?? current.status;
+  const updated: TenantRecord = {
+    ...current,
+    plan: nextPlan,
+    status: nextStatus,
+    monthlyFee: nextStatus === 'active' ? PLAN_PRICES[nextPlan] : 0,
+  };
+
+  db.tenants[idx] = updated;
+  saveDB();
+  return NextResponse.json(updated);
 }

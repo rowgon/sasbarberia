@@ -2,44 +2,55 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { useRouter, useParams } from 'next/navigation';
-import { Phone, User, CheckCircle2, AlertTriangle } from 'lucide-react';
+import { useParams } from 'next/navigation';
 import {
+  AlertTriangle,
+  Calendar,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  Phone,
+  Scissors,
+  User,
+} from 'lucide-react';
+import {
+  Badge,
   Button,
   Card,
   CardContent,
   CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
   Input,
-  Select,
 } from '@/components/ui';
 import { useBarberOS } from '@/context/BarberOSContext';
 import { useLocale } from '@/i18n/LocaleContext';
+import { getAvailableTimeSlots } from '@/lib/bookingAvailability';
 import type { BranchId } from '@/types/barberos';
+
+type WizardStep = 1 | 2 | 3 | 4;
 
 export function BookingClient() {
   const { locale, formatCurrency } = useLocale();
-  const { branches, services, barbers, appointments, addAppointment } =
-    useBarberOS();
-  const router = useRouter();
+  const { branches, services, barbers, appointments, addAppointment } = useBarberOS();
   const params = useParams();
   const isEs = locale === 'es';
 
   const branchId = params.branchId as BranchId;
   const branch = branches.find((b) => b.id === branchId);
 
+  const [step, setStep] = useState<WizardStep>(1);
+  const [formServiceId, setFormServiceId] = useState('');
+  const [formBarberId, setFormBarberId] = useState('');
+  const [formDate, setFormDate] = useState('');
+  const [formTime, setFormTime] = useState('');
   const [formCustomerName, setFormCustomerName] = useState('');
   const [formCustomerPhone, setFormCustomerPhone] = useState('');
-  const [formBarberId, setFormBarberId] = useState('');
-  const [formServiceId, setFormServiceId] = useState('');
-  const [formDate, setFormDate] = useState<string>(() =>
-    new Date().toISOString().slice(0, 10)
-  );
-  const [formTime, setFormTime] = useState('10:00');
   const [formNotes, setFormNotes] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [formError, setFormError] = useState('');
+
   const [confirmation, setConfirmation] = useState<{
     id: string;
     customerName: string;
@@ -50,111 +61,107 @@ export function BookingClient() {
     price: number;
   } | null>(null);
 
-  const branchServices = useMemo(
-    () => services.filter((s) => s.active),
-    [services]
-  );
+  useEffect(() => {
+    setFormDate(new Date().toISOString().slice(0, 10));
+  }, []);
 
+  const branchServices = useMemo(() => services.filter((s) => s.active), [services]);
   const branchBarbers = useMemo(
     () => barbers.filter((b) => b.branchId === branchId),
     [barbers, branchId]
   );
 
-  const branchAppointments = useMemo(
-    () =>
-      appointments.filter(
-        (a) => a.branchId === branchId && a.date === formDate
-      ),
-    [appointments, branchId, formDate]
-  );
-
-  const availableTimes = useMemo(() => {
-    const taken = new Set(branchAppointments.map((a) => a.time));
-    const times: string[] = [];
-    for (let h = 9; h <= 20; h++) {
-      for (const m of ['00', '30']) {
-        const time = `${h.toString().padStart(2, '0')}:${m}`;
-        if (!taken.has(time)) times.push(time);
-      }
+  useEffect(() => {
+    if (branchServices.length > 0 && !formServiceId) {
+      setFormServiceId(branchServices[0].id);
     }
-    return times;
-  }, [branchAppointments]);
+  }, [branchServices, formServiceId]);
+
+  useEffect(() => {
+    if (branchBarbers.length > 0 && !formBarberId) {
+      setFormBarberId(branchBarbers[0].id);
+    }
+  }, [branchBarbers, formBarberId]);
 
   const selectedService = useMemo(
     () => branchServices.find((s) => s.id === formServiceId),
     [branchServices, formServiceId]
   );
 
-  // Initialize defaults on mount
-  useEffect(() => {
-    if (branchBarbers.length > 0 && !formBarberId) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setFormBarberId(branchBarbers[0].id);
-    }
-  }, [branchBarbers, formBarberId]);
+  const selectedBarber = useMemo(
+    () => branchBarbers.find((b) => b.id === formBarberId),
+    [branchBarbers, formBarberId]
+  );
+
+  const availableTimes = useMemo(() => {
+    if (!formBarberId || !formDate) return [];
+    return getAvailableTimeSlots(appointments, {
+      branchId,
+      barberId: formBarberId,
+      date: formDate,
+      durationMin: selectedService?.durationMin ?? 30,
+    });
+  }, [appointments, branchId, formBarberId, formDate, selectedService]);
 
   useEffect(() => {
-    if (branchServices.length > 0 && !formServiceId) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setFormServiceId(branchServices[0].id);
+    if (availableTimes.length > 0 && !availableTimes.includes(formTime)) {
+      setFormTime(availableTimes[0]);
+    } else if (availableTimes.length === 0) {
+      setFormTime('');
     }
-  }, [branchServices, formServiceId]);
+  }, [availableTimes, formTime]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    setFormError('');
     if (
-      !formCustomerName ||
-      !formCustomerPhone ||
-      !formBarberId ||
-      !formServiceId ||
+      !formCustomerName.trim() ||
+      !formCustomerPhone.trim() ||
+      !selectedBarber ||
+      !selectedService ||
       !formDate ||
       !formTime
     ) {
+      setFormError(
+        isEs
+          ? 'Completa tu nombre, teléfono y un horario disponible.'
+          : 'Please enter your name, phone, and an available time slot.'
+      );
       return;
     }
+
     setIsSubmitting(true);
-
-    const service = branchServices.find((s) => s.id === formServiceId);
-    const barber = branchBarbers.find((b) => b.id === formBarberId);
-    if (!service || !barber) {
-      setIsSubmitting(false);
-      return;
-    }
-
     const created = addAppointment({
       branchId,
       date: formDate,
       time: formTime,
       customerId: '',
-      customerName: formCustomerName,
-      barberId: barber.id,
-      barberName: barber.name,
-      serviceId: service.id,
-      serviceName: isEs ? service.name : service.nameEn,
-      durationMin: service.durationMin,
-      price: service.price,
+      customerName: formCustomerName.trim(),
+      barberId: selectedBarber.id,
+      barberName: selectedBarber.name,
+      serviceId: selectedService.id,
+      serviceName: isEs ? selectedService.name : selectedService.nameEn,
+      durationMin: selectedService.durationMin,
+      price: selectedService.price,
       status: 'confirmed',
+      notes: formNotes.trim() || undefined,
     });
 
     setConfirmation({
       id: created.id,
-      customerName: formCustomerName,
-      serviceName: isEs ? service.name : service.nameEn,
-      barberName: barber.name,
+      customerName: formCustomerName.trim(),
+      serviceName: isEs ? selectedService.name : selectedService.nameEn,
+      barberName: selectedBarber.name,
       date: formDate,
       time: formTime,
-      price: service.price,
+      price: selectedService.price,
     });
     setIsSubmitting(false);
-
-    setFormCustomerName('');
-    setFormCustomerPhone('');
-    setFormNotes('');
   };
 
   if (!branch) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#171717] text-[#F4EFE8]">
+      <div className="min-h-screen flex items-center justify-center bg-[#171717] text-[#F4EFE8] px-4">
         <Card>
           <CardContent className="p-8 text-center">
             <AlertTriangle className="w-8 h-8 text-[#D65F5F] mx-auto mb-4" />
@@ -172,7 +179,7 @@ export function BookingClient() {
 
   if (confirmation) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#171717] text-[#F4EFE8] px-4">
+      <div className="min-h-screen flex items-center justify-center bg-[#171717] text-[#F4EFE8] px-4 py-8">
         <Card className="w-full max-w-md text-center">
           <CardContent className="p-8">
             <div className="w-16 h-16 rounded-full bg-[#1D3329] flex items-center justify-center mx-auto mb-6">
@@ -181,52 +188,54 @@ export function BookingClient() {
             <h2 className="text-xl font-bold text-[#F4EFE8] mb-2">
               {isEs ? '¡Cita confirmada!' : 'Appointment confirmed!'}
             </h2>
-            <p className="text-[#A7A19A] mb-6">
+            <p className="text-[#A7A19A] text-sm mb-6">
               {isEs
                 ? 'Tu cita ha sido reservada con éxito.'
                 : 'Your appointment has been booked successfully.'}
             </p>
 
-            <div className="space-y-3 text-left mb-6">
-              <div className="flex justify-between">
-                <span className="text-[#A7A19A] text-sm">{isEs ? 'Cliente' : 'Customer'}</span>
+            <div className="space-y-3 text-left mb-6 p-4 rounded-[12px] bg-[#171717] border border-[#383838]">
+              <div className="flex justify-between text-sm">
+                <span className="text-[#A7A19A]">{isEs ? 'Cliente' : 'Customer'}</span>
                 <span className="text-[#F4EFE8] font-medium">{confirmation.customerName}</span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-[#A7A19A] text-sm">{isEs ? 'Sucursal' : 'Branch'}</span>
+              <div className="flex justify-between text-sm">
+                <span className="text-[#A7A19A]">{isEs ? 'Sucursal' : 'Branch'}</span>
                 <span className="text-[#F4EFE8] font-medium">{branch.name}</span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-[#A7A19A] text-sm">{isEs ? 'Barbero' : 'Barber'}</span>
+              <div className="flex justify-between text-sm">
+                <span className="text-[#A7A19A]">{isEs ? 'Barbero' : 'Barber'}</span>
                 <span className="text-[#F4EFE8] font-medium">{confirmation.barberName}</span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-[#A7A19A] text-sm">{isEs ? 'Servicio' : 'Service'}</span>
+              <div className="flex justify-between text-sm">
+                <span className="text-[#A7A19A]">{isEs ? 'Servicio' : 'Service'}</span>
                 <span className="text-[#F4EFE8] font-medium">{confirmation.serviceName}</span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-[#A7A19A] text-sm">{isEs ? 'Fecha' : 'Date'}</span>
-                <span className="text-[#F4EFE8] font-medium">{confirmation.date}</span>
+              <div className="flex justify-between text-sm">
+                <span className="text-[#A7A19A]">{isEs ? 'Fecha y hora' : 'Date & time'}</span>
+                <span className="text-[#F4EFE8] font-medium tabular-nums">
+                  {confirmation.date} · {confirmation.time}
+                </span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-[#A7A19A] text-sm">{isEs ? 'Hora' : 'Time'}</span>
-                <span className="text-[#F4EFE8] font-medium">{confirmation.time}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-[#A7A19A] text-sm">{isEs ? 'Precio' : 'Price'}</span>
-                <span className="text-[#C47B4A] font-bold">{formatCurrency(confirmation.price)}</span>
+              <div className="flex justify-between text-sm pt-2 border-t border-[#2B2B2B]">
+                <span className="text-[#A7A19A]">{isEs ? 'Total' : 'Total'}</span>
+                <span className="text-[#C47B4A] font-bold tabular-nums">
+                  {formatCurrency(confirmation.price)}
+                </span>
               </div>
             </div>
 
             <Button
-              variant="primary"
               className="w-full"
               onClick={() => {
                 setConfirmation(null);
-                router.push('/');
+                setStep(1);
+                setFormCustomerName('');
+                setFormCustomerPhone('');
+                setFormNotes('');
               }}
             >
-              {isEs ? 'Volver al inicio' : 'Back to home'}
+              {isEs ? 'Reservar otra cita' : 'Book another appointment'}
             </Button>
           </CardContent>
         </Card>
@@ -234,147 +243,259 @@ export function BookingClient() {
     );
   }
 
+  const wizardSteps = [
+    { id: 1 as const, es: '1. Servicio', en: '1. Service' },
+    { id: 2 as const, es: '2. Barbero', en: '2. Barber' },
+    { id: 3 as const, es: '3. Horario', en: '3. Date & Time' },
+    { id: 4 as const, es: '4. Confirmar', en: '4. Confirm' },
+  ];
+
   return (
-    <div className="max-w-4xl mx-auto px-4 py-8">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
-        <div>
-          <h1 className="font-headline text-2xl font-bold text-[#F4EFE8] tracking-[-0.4px]">
-            {isEs ? 'Reservar cita' : 'Book appointment'}
-          </h1>
-          <p className="text-sm text-[#A7A19A] mt-1">
-            {branch.name} · {branch.address}
-          </p>
+    <div className="min-h-screen bg-[#171717] text-[#F4EFE8] py-8 px-4">
+      <div className="max-w-2xl mx-auto space-y-6">
+        {/* Header */}
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <Badge variant="primary" className="mb-2">
+              {branch.name}
+            </Badge>
+            <h1 className="font-headline text-2xl font-bold">
+              {isEs ? 'Reserva tu cita en línea' : 'Book your appointment online'}
+            </h1>
+            <p className="text-xs text-[#A7A19A] mt-1">
+              {branch.address} · {branch.openHours}
+            </p>
+          </div>
+          <Link href="/" className="text-xs text-[#A7A19A] hover:text-[#C47B4A] shrink-0">
+            {isEs ? 'Panel admin' : 'Admin panel'}
+          </Link>
         </div>
-        <Link href="/" className="text-sm text-[#C47B4A] hover:text-[#D48B5A]">
-          {isEs ? '← Volver' : '← Back'}
-        </Link>
-      </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>
-            {isEs ? 'Nueva reserva' : 'New reservation'}
-          </CardTitle>
-          <CardDescription>
-            {isEs
-              ? 'Selecciona barbero, servicio, fecha y hora para tu cita.'
-              : 'Select barber, service, date and time for your appointment.'}
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="space-y-4">
-              <Input
-                label={isEs ? 'Nombre completo' : 'Full name'}
-                placeholder="Juan Pérez"
-                value={formCustomerName}
-                onChange={(e) => setFormCustomerName(e.target.value)}
-                leftIcon={<User className="w-4 h-4" />}
-                required
-              />
-              <Input
-                label={isEs ? 'Teléfono' : 'Phone'}
-                placeholder="+52 55 0000 0000"
-                value={formCustomerPhone}
-                onChange={(e) => setFormCustomerPhone(e.target.value)}
-                leftIcon={<Phone className="w-4 h-4" />}
-                required
-              />
-              <Input
-                label={isEs ? 'Notas (opcional)' : 'Notes (optional)'}
-                placeholder="Fade bajo, navaja tibia..."
-                value={formNotes}
-                onChange={(e) => setFormNotes(e.target.value)}
-              />
-            </div>
-            <div className="space-y-4">
-              <Select
-                label={isEs ? 'Barbero' : 'Barber'}
-                value={formBarberId}
-                onChange={(e) => setFormBarberId(e.target.value)}
-                options={branchBarbers.map((b) => ({
-                  value: b.id,
-                  label: `${b.name} — ${isEs ? b.role : b.roleEn}`,
-                }))}
-                required
-              />
-              <Select
-                label={isEs ? 'Servicio' : 'Service'}
-                value={formServiceId}
-                onChange={(e) => setFormServiceId(e.target.value)}
-                options={branchServices.map((s) => ({
-                  value: s.id,
-                  label: `${isEs ? s.name : s.nameEn} — ${formatCurrency(s.price)} (${s.durationMin} min)`,
-                }))}
-                required
-              />
-            </div>
-          </div>
+        {/* 4-Step Wizard Indicator */}
+        <div className="grid grid-cols-4 gap-2">
+          {wizardSteps.map((ws) => {
+            const active = step === ws.id;
+            const done = step > ws.id;
+            return (
+              <button
+                key={ws.id}
+                type="button"
+                onClick={() => setStep(ws.id)}
+                className={[
+                  'px-2 py-2.5 rounded-[10px] text-xs font-semibold border transition-colors text-center cursor-pointer',
+                  active
+                    ? 'bg-[#C47B4A] text-[#171717] border-[#C47B4A]'
+                    : done
+                    ? 'bg-[#1D3329] text-[#4E9B78] border-[#4E9B78]/40'
+                    : 'bg-[#252525] text-[#A7A19A] border-[#383838]',
+                ].join(' ')}
+              >
+                {isEs ? ws.es : ws.en}
+              </button>
+            );
+          })}
+        </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <Input
-                label={isEs ? 'Fecha' : 'Date'}
-                type="date"
-                value={formDate}
-                onChange={(e) => setFormDate(e.target.value)}
-                required
-                min={new Date().toISOString().slice(0, 10)}
-              />
-            </div>
-            <div>
-              <Select
-                label={isEs ? 'Hora' : 'Time'}
-                value={formTime}
-                onChange={(e) => setFormTime(e.target.value)}
-                options={availableTimes.map((t) => ({ value: t, label: t }))}
-                required
-              />
-              {availableTimes.length === 0 && (
-                <p className="text-xs text-[#D65F5F] mt-2">
-                  {isEs ? 'No hay horarios disponibles este día.' : 'No available times this day.'}
-                </p>
-              )}
-            </div>
-          </div>
-
-          {selectedService && (
-            <div className="p-4 rounded-[10px] bg-[#171717] border border-[#2B2B2B]">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-xs text-[#A7A19A]">{isEs ? 'Servicio seleccionado' : 'Selected service'}</p>
-                  <p className="font-medium text-[#F4EFE8]">
-                    {isEs ? selectedService.name : selectedService.nameEn}
-                  </p>
-                  <p className="text-xs text-[#A7A19A] mt-0.5">
-                    {selectedService.durationMin} min
-                  </p>
-                </div>
-                <span className="text-[#C47B4A] font-bold text-lg tabular-nums">
+        <Card padding="lg">
+          <CardHeader className="mb-4">
+            <CardTitle>
+              {step === 1 && (isEs ? 'Elige tu servicio' : 'Choose your service')}
+              {step === 2 && (isEs ? 'Elige tu barbero' : 'Choose your barber')}
+              {step === 3 && (isEs ? 'Selecciona fecha y horario disponible' : 'Select date & available time')}
+              {step === 4 && (isEs ? 'Tus datos de contacto' : 'Your contact details')}
+            </CardTitle>
+            <CardDescription>
+              {selectedService && (
+                <span className="tabular-nums">
+                  {isEs ? selectedService.name : selectedService.nameEn} · {selectedService.durationMin} min ·{' '}
                   {formatCurrency(selectedService.price)}
                 </span>
-              </div>
-            </div>
-          )}
-        </CardContent>
+              )}
+            </CardDescription>
+          </CardHeader>
 
-        <CardFooter className="pt-6">
-          <Button
-            variant="primary"
-            className="w-full"
-            onClick={handleSubmit}
-            disabled={isSubmitting || availableTimes.length === 0 || !selectedService}
-          >
-            {isSubmitting
-              ? isEs
-                ? 'Reservando...'
-                : 'Booking...'
-              : isEs
-              ? 'Confirmar cita'
-              : 'Confirm appointment'}
-          </Button>
-        </CardFooter>
-      </Card>
+          <CardContent>
+            {step === 1 && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {branchServices.map((svc) => {
+                  const selected = svc.id === formServiceId;
+                  return (
+                    <button
+                      key={svc.id}
+                      type="button"
+                      onClick={() => setFormServiceId(svc.id)}
+                      className={[
+                        'p-4 rounded-[12px] border text-left transition-all cursor-pointer',
+                        selected
+                          ? 'bg-[#3D2719]/50 border-[#C47B4A]'
+                          : 'bg-[#171717] border-[#383838] hover:border-[#C47B4A]/60',
+                      ].join(' ')}
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <span className="font-medium text-sm text-[#F4EFE8] flex items-center gap-1.5">
+                          <Scissors className="w-3.5 h-3.5 text-[#C47B4A]" />
+                          {isEs ? svc.name : svc.nameEn}
+                        </span>
+                        <span className="text-sm font-bold text-[#C47B4A] tabular-nums">
+                          {formatCurrency(svc.price)}
+                        </span>
+                      </div>
+                      <p className="text-xs text-[#A7A19A] mt-1 tabular-nums">
+                        {svc.durationMin} min
+                      </p>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            {step === 2 && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {branchBarbers.map((barber) => {
+                  const selected = barber.id === formBarberId;
+                  return (
+                    <button
+                      key={barber.id}
+                      type="button"
+                      onClick={() => setFormBarberId(barber.id)}
+                      className={[
+                        'p-4 rounded-[12px] border text-left flex items-center gap-3 transition-all cursor-pointer',
+                        selected
+                          ? 'bg-[#3D2719]/50 border-[#C47B4A]'
+                          : 'bg-[#171717] border-[#383838] hover:border-[#C47B4A]/60',
+                      ].join(' ')}
+                    >
+                      <div className="w-10 h-10 rounded-full bg-[#C47B4A]/20 border border-[#C47B4A] text-[#C47B4A] font-bold text-xs flex items-center justify-center shrink-0">
+                        {barber.avatarInitials}
+                      </div>
+                      <div>
+                        <p className="font-medium text-sm text-[#F4EFE8]">{barber.name}</p>
+                        <p className="text-xs text-[#A7A19A]">
+                          {isEs ? barber.specialty : barber.specialtyEn}
+                        </p>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            {step === 3 && (
+              <div className="space-y-4">
+                <Input
+                  type="date"
+                  label={isEs ? 'Fecha' : 'Date'}
+                  value={formDate}
+                  onChange={(e) => setFormDate(e.target.value)}
+                  leftIcon={<Calendar className="w-4 h-4" />}
+                />
+                <div className="space-y-2">
+                  <span className="text-xs font-medium text-[#A7A19A] block">
+                    {isEs
+                      ? `Horarios disponibles para ${selectedBarber?.name ?? ''} (${selectedService?.durationMin ?? 30} min)`
+                      : `Available slots for ${selectedBarber?.name ?? ''} (${selectedService?.durationMin ?? 30} min)`}
+                  </span>
+                  {availableTimes.length === 0 ? (
+                    <p className="text-xs text-[#D65F5F]">
+                      {isEs
+                        ? 'No hay horarios libres ese día para este barbero. Prueba otra fecha o barbero.'
+                        : 'No free slots on this date for this barber. Try another date or barber.'}
+                    </p>
+                  ) : (
+                    <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
+                      {availableTimes.map((slot) => {
+                        const active = formTime === slot;
+                        return (
+                          <button
+                            key={slot}
+                            type="button"
+                            onClick={() => setFormTime(slot)}
+                            className={[
+                              'py-2 px-3 rounded-[8px] text-xs font-semibold tabular-nums border transition-colors cursor-pointer inline-flex items-center justify-center gap-1',
+                              active
+                                ? 'bg-[#C47B4A] text-[#171717] border-[#C47B4A]'
+                                : 'bg-[#171717] text-[#F4EFE8] border-[#383838] hover:border-[#C47B4A]/60',
+                            ].join(' ')}
+                          >
+                            <Clock className="w-3 h-3" />
+                            {slot}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {step === 4 && (
+              <form id="booking-confirm-form" onSubmit={handleSubmit} className="space-y-4">
+                <Input
+                  label={isEs ? 'Nombre completo *' : 'Full name *'}
+                  value={formCustomerName}
+                  onChange={(e) => setFormCustomerName(e.target.value)}
+                  leftIcon={<User className="w-4 h-4" />}
+                  placeholder={isEs ? 'Ej. Fernando Reyes' : 'e.g. John Doe'}
+                  required
+                />
+                <Input
+                  type="tel"
+                  label={isEs ? 'Teléfono / WhatsApp *' : 'Phone / WhatsApp *'}
+                  value={formCustomerPhone}
+                  onChange={(e) => setFormCustomerPhone(e.target.value)}
+                  leftIcon={<Phone className="w-4 h-4" />}
+                  placeholder="+52 55 0000 0000"
+                  required
+                />
+                <Input
+                  label={isEs ? 'Notas (opcional)' : 'Notes (optional)'}
+                  value={formNotes}
+                  onChange={(e) => setFormNotes(e.target.value)}
+                  placeholder={isEs ? 'Ej. Fade bajo con navaja' : 'e.g. Low skin fade'}
+                />
+                {formError && (
+                  <p role="alert" className="text-xs text-[#D65F5F]">
+                    {formError}
+                  </p>
+                )}
+              </form>
+            )}
+
+            {/* Wizard Navigation Footer */}
+            <div className="flex items-center justify-between pt-6 mt-6 border-t border-[#2B2B2B]">
+              <Button
+                type="button"
+                variant="secondary"
+                disabled={step === 1}
+                leftIcon={<ChevronLeft className="w-4 h-4" />}
+                onClick={() => setStep((s) => (s > 1 ? ((s - 1) as WizardStep) : s))}
+              >
+                {isEs ? 'Anterior' : 'Back'}
+              </Button>
+
+              {step < 4 ? (
+                <Button
+                  type="button"
+                  disabled={step === 3 && !formTime}
+                  rightIcon={<ChevronRight className="w-4 h-4" />}
+                  onClick={() => setStep((s) => (s < 4 ? ((s + 1) as WizardStep) : s))}
+                >
+                  {isEs ? 'Siguiente' : 'Next'}
+                </Button>
+              ) : (
+                <Button
+                  type="submit"
+                  form="booking-confirm-form"
+                  disabled={isSubmitting || !formTime}
+                  leftIcon={<CheckCircle2 className="w-4 h-4" />}
+                >
+                  {isEs ? 'Confirmar cita' : 'Confirm booking'}
+                </Button>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 }
