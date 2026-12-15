@@ -48,8 +48,8 @@ export default function LoginPage() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-[#F8FAFC] px-4">
       <Card className="w-full max-w-md bg-[#FFFFFF] border border-[#E2E8F0]">
-        <CardHeader className="text-center space-y-1">
-          <div className="px-4 py-2.5 rounded-[10px] bg-[#0B0F19] inline-flex items-center justify-center mx-auto mb-4">
+        <CardHeader className="flex-col items-center text-center space-y-1">
+          <div className="px-4 py-2.5 rounded-[10px] bg-[#0B0F19] inline-flex items-center justify-center mx-auto mb-3">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="https://barber-shop.com.mx/wp-content/uploads/2023/11/cropped-LOGO_Mesa-de-trabajo-1-1.png.webp"
@@ -59,7 +59,7 @@ export default function LoginPage() {
           </div>
           <CardTitle className="text-xl">{isEs ? 'Iniciar sesión' : 'Sign In'}</CardTitle>
           <CardDescription>
-            {isEs ? 'Accede a BarberOS para gestionar tu barbería.' : 'Access BarberOS to manage your barbershop.'}
+            {isEs ? 'Accede a Barber Shop para gestionar tu barbería.' : 'Access Barber Shop to manage your barbershop.'}
           </CardDescription>
         </CardHeader>
 

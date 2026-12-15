@@ -8,6 +8,7 @@ import {
   Building2,
   ChevronDown,
   LogOut,
+  Menu,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useBarberOS } from '@/context/BarberOSContext';
@@ -17,9 +18,10 @@ import type { BranchId } from '@/types/barberos';
 
 interface AppHeaderProps {
   className?: string;
+  onOpenMobileMenu?: () => void;
 }
 
-export function AppHeader({ className }: AppHeaderProps) {
+export function AppHeader({ className, onOpenMobileMenu }: AppHeaderProps) {
   const { locale, setLocale, t } = useLocale();
   const { user, logout } = useAuth();
   const {
@@ -51,33 +53,29 @@ export function AppHeader({ className }: AppHeaderProps) {
         className,
       ].join(' ')}
     >
-      {/* Brand + Active Branch */}
+      {/* Mobile Menu Trigger + Brand */}
       <div className="flex items-center gap-3 flex-1 min-w-0">
+        {onOpenMobileMenu && (
+          <button
+            type="button"
+            onClick={onOpenMobileMenu}
+            aria-label={t('open_menu')}
+            className="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-[10px] bg-[#F1F5F9] border border-[#E2E8F0] text-[#111827] hover:border-[#507DE9] cursor-pointer shrink-0"
+          >
+            <Menu className="w-5 h-5" aria-hidden="true" />
+          </button>
+        )}
         <Link
           href="/"
-          className="flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#507DE9] rounded-[10px]"
+          className="flex lg:hidden items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#507DE9] rounded-[10px] min-w-0"
         >
-          <div className="w-8 h-8 rounded-[8px] bg-[#EEF2FF] border border-[#507DE9] flex items-center justify-center shrink-0">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path
-                d="M6 4L18 20M18 4L6 20"
-                stroke="#507DE9"
-                strokeWidth="2"
-                strokeLinecap="round"
-              />
-              <circle cx="6" cy="4" r="2" stroke="#111827" strokeWidth="1.5" />
-              <circle cx="18" cy="4" r="2" stroke="#111827" strokeWidth="1.5" />
-            </svg>
-          </div>
-          <div className="flex flex-col min-w-0">
-            <span className="font-headline text-base font-semibold text-[#111827] tracking-tight leading-tight">
-              {t('brand_name')}
-            </span>
-            <span className="text-xs text-[#475569] truncate">
-              {activeBranch.name}
-            </span>
-          </div>
+          <span className="font-headline text-lg font-semibold text-[#111827] tracking-tight truncate">
+            {t('brand_name')}
+          </span>
         </Link>
+        <span className="hidden lg:inline-block text-sm font-medium text-[#475569] truncate">
+          {activeBranch.name}
+        </span>
       </div>
 
       {/* Center: Branch Selector + Language */}

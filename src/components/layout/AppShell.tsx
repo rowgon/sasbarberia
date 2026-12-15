@@ -46,7 +46,10 @@ const NAV_ITEMS: NavItem[] = [
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const isStandalonePortal =
-    pathname.startsWith('/superadmin') || pathname.startsWith('/barbero');
+    pathname.startsWith('/superadmin') ||
+    pathname.startsWith('/barbero') ||
+    pathname.startsWith('/login') ||
+    pathname.startsWith('/booking');
   const { locale, t, formatCurrency } = useLocale();
   const {
     activeBranch,
@@ -93,15 +96,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="h-[72px] px-5 flex items-center justify-between border-b border-[#E2E8F0] bg-[#0B0F19] shrink-0">
           <Link
             href="/"
-            className="flex items-center gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#507DE9] rounded-[10px] min-w-0"
+            className="flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#507DE9] rounded-[10px]"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="https://barber-shop.com.mx/wp-content/uploads/2023/11/cropped-LOGO_Mesa-de-trabajo-1-1.png.webp"
               alt="Barber Shop"
-              className="h-8 w-auto object-contain brightness-0 invert shrink-0"
+              className="h-9 w-auto object-contain brightness-0 invert"
             />
-            <span className="text-[11px] text-[#94A3B8] truncate">{activeBranch.name}</span>
           </Link>
           <button
             type="button"
@@ -194,7 +196,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Main Content Shell */}
       <div className="flex-1 lg:pl-[248px] min-h-screen flex flex-col min-w-0">
-        <AppHeader />
+        <AppHeader onOpenMobileMenu={() => setMobileMenuOpen(true)} />
 
         {/* Main Workspace */}
         <main className="flex-1 p-4 md:p-6 lg:p-8">{children}</main>

@@ -477,19 +477,19 @@ export default function SuperadminPage() {
     },
     {
       key: 'usage',
-      header: isEs ? 'Uso / Límite' : 'Usage / Limit',
-      className: 'tabular-nums text-[#475569]',
+      header: isEs ? 'Uso / MRR' : 'Usage / MRR',
+      className: 'tabular-nums',
       render: (row) => {
         const planCfg = plans.find((p) => p.tier === row.plan);
-        return `${row.branchesCount}/${planCfg?.maxBranches ?? '-'} suc. · ${row.employeesCount}/${planCfg?.maxStaff ?? '-'} emp.`;
+        return (
+          <div className="flex flex-col">
+            <span className="font-medium text-[#111827]">{formatCurrency(row.monthlyFee)}</span>
+            <span className="text-xs text-[#475569]">
+              {row.branchesCount}/{planCfg?.maxBranches ?? '-'} suc. · {row.employeesCount}/{planCfg?.maxStaff ?? '-'} emp.
+            </span>
+          </div>
+        );
       },
-    },
-    {
-      key: 'mrr',
-      header: 'MRR',
-      align: 'right',
-      className: 'tabular-nums font-medium text-[#111827]',
-      render: (row) => formatCurrency(row.monthlyFee),
     },
     {
       key: 'status',
@@ -603,7 +603,7 @@ export default function SuperadminPage() {
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="font-display text-base font-bold tracking-tight">BarberOS</span>
+              <span className="font-display text-base font-bold tracking-tight">Barber Shop</span>
               <Badge variant="primary">SUPERADMIN SAAS</Badge>
             </div>
             <p className="text-[11px] text-[#475569]">

@@ -336,7 +336,7 @@ export function BookingClient() {
                           <Scissors className="w-3.5 h-3.5 text-[#507DE9]" />
                           {isEs ? svc.name : svc.nameEn}
                         </span>
-                        <span className="text-sm font-bold text-[#507DE9] tabular-nums">
+                        <span className="text-sm font-bold text-[#507DE9] tabular-nums whitespace-nowrap shrink-0">
                           {formatCurrency(svc.price)}
                         </span>
                       </div>

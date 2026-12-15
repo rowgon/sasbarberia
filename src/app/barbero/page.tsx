@@ -305,7 +305,7 @@ export default function BarberoPortalPage() {
             <Scissors className="w-5 h-5" aria-hidden="true" />
           </div>
           <div>
-            <p className="font-display text-sm font-bold leading-tight">BarberOS · Barbero</p>
+            <p className="font-display text-sm font-bold leading-tight">Barber Shop · Barbero</p>
             <p className="text-[11px] text-[#475569] tabular-nums">{nowTime}</p>
           </div>
         </div>
