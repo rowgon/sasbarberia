@@ -450,8 +450,8 @@ export default function SuperadminPage() {
       header: isEs ? 'Barbería (Tenant)' : 'Barbershop (Tenant)',
       render: (row) => (
         <div className="flex flex-col">
-          <span className="font-medium text-[#F4EFE8]">{row.name}</span>
-          <span className="text-xs text-[#A7A19A]">
+          <span className="font-medium text-[#111827]">{row.name}</span>
+          <span className="text-xs text-[#475569]">
             {row.owner} · {row.city}
           </span>
         </div>
@@ -465,7 +465,7 @@ export default function SuperadminPage() {
           aria-label={isEs ? `Plan de ${row.name}` : `${row.name} plan`}
           value={row.plan}
           onChange={(e) => changePlan(row, e.target.value as PlanTier)}
-          className="h-8 rounded-[8px] bg-[#171717] border border-[#383838] px-2.5 text-xs font-medium text-[#F4EFE8] focus:outline-none focus:border-[#C47B4A] cursor-pointer"
+          className="h-8 rounded-[8px] bg-[#F8FAFC] border border-[#E2E8F0] px-2.5 text-xs font-medium text-[#111827] focus:outline-none focus:border-[#507DE9] cursor-pointer"
         >
           {plans.map((p) => (
             <option key={p.tier} value={p.tier}>
@@ -478,7 +478,7 @@ export default function SuperadminPage() {
     {
       key: 'usage',
       header: isEs ? 'Uso / Límite' : 'Usage / Limit',
-      className: 'tabular-nums text-[#A7A19A]',
+      className: 'tabular-nums text-[#475569]',
       render: (row) => {
         const planCfg = plans.find((p) => p.tier === row.plan);
         return `${row.branchesCount}/${planCfg?.maxBranches ?? '-'} suc. · ${row.employeesCount}/${planCfg?.maxStaff ?? '-'} emp.`;
@@ -488,7 +488,7 @@ export default function SuperadminPage() {
       key: 'mrr',
       header: 'MRR',
       align: 'right',
-      className: 'tabular-nums font-medium text-[#F4EFE8]',
+      className: 'tabular-nums font-medium text-[#111827]',
       render: (row) => formatCurrency(row.monthlyFee),
     },
     {
@@ -544,11 +544,11 @@ export default function SuperadminPage() {
   ];
 
   const invoiceColumns: DataTableColumn<InvoiceRecord>[] = [
-    { key: 'id', header: 'ID', className: 'tabular-nums font-medium text-[#F4EFE8]', render: (r) => r.id },
+    { key: 'id', header: 'ID', className: 'tabular-nums font-medium text-[#111827]', render: (r) => r.id },
     { key: 'tenant', header: isEs ? 'Barbería' : 'Tenant', render: (r) => r.tenantName },
     { key: 'plan', header: 'Plan', render: (r) => r.plan.toUpperCase() },
-    { key: 'method', header: isEs ? 'Pasarela' : 'Gateway', className: 'text-[#A7A19A]', render: (r) => r.method },
-    { key: 'date', header: isEs ? 'Fecha' : 'Date', className: 'tabular-nums text-[#A7A19A]', render: (r) => r.date },
+    { key: 'method', header: isEs ? 'Pasarela' : 'Gateway', className: 'text-[#475569]', render: (r) => r.method },
+    { key: 'date', header: isEs ? 'Fecha' : 'Date', className: 'tabular-nums text-[#475569]', render: (r) => r.date },
     {
       key: 'amount',
       header: isEs ? 'Monto' : 'Amount',
@@ -588,17 +588,17 @@ export default function SuperadminPage() {
             {isEs ? 'Confirmar cobro' : 'Mark paid'}
           </Button>
         ) : (
-          <span className="text-xs text-[#A7A19A]">—</span>
+          <span className="text-xs text-[#475569]">—</span>
         ),
     },
   ];
 
   return (
-    <div className="min-h-screen bg-[#171717] text-[#F4EFE8]">
+    <div className="min-h-screen bg-[#F8FAFC] text-[#111827]">
       {/* Dedicated Superadmin Top Shell */}
-      <header className="h-[72px] bg-[#202020] border-b border-[#383838] px-4 sm:px-8 flex items-center justify-between gap-4 sticky top-0 z-30">
+      <header className="h-[72px] bg-[#FFFFFF] border-b border-[#E2E8F0] px-4 sm:px-8 flex items-center justify-between gap-4 sticky top-0 z-30">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-[10px] bg-[#C47B4A] text-[#171717] flex items-center justify-center">
+          <div className="w-9 h-9 rounded-[10px] bg-[#507DE9] text-white flex items-center justify-center">
             <ShieldCheck className="w-5 h-5" aria-hidden="true" />
           </div>
           <div>
@@ -606,7 +606,7 @@ export default function SuperadminPage() {
               <span className="font-display text-base font-bold tracking-tight">BarberOS</span>
               <Badge variant="primary">SUPERADMIN SAAS</Badge>
             </div>
-            <p className="text-[11px] text-[#A7A19A]">
+            <p className="text-[11px] text-[#475569]">
               {isEs
                 ? 'Consola global de plataforma · Multi-tenant'
                 : 'Global platform console · Multi-tenant'}
@@ -618,7 +618,7 @@ export default function SuperadminPage() {
           <div
             role="group"
             aria-label={isEs ? 'Selector de idioma' : 'Language selector'}
-            className="inline-flex items-center rounded-[10px] bg-[#252525] border border-[#383838] p-0.5"
+            className="inline-flex items-center rounded-[10px] bg-[#FFFFFF] border border-[#E2E8F0] p-0.5"
           >
             {(['es', 'en'] as const).map((code) => (
               <button
@@ -628,8 +628,8 @@ export default function SuperadminPage() {
                 className={[
                   'px-2.5 py-1.5 rounded-[8px] text-xs font-semibold uppercase transition-colors cursor-pointer',
                   locale === code
-                    ? 'bg-[#C47B4A] text-[#171717]'
-                    : 'text-[#A7A19A] hover:text-[#F4EFE8]',
+                    ? 'bg-[#507DE9] text-white'
+                    : 'text-[#475569] hover:text-[#111827]',
                 ].join(' ')}
               >
                 {code}
@@ -651,7 +651,7 @@ export default function SuperadminPage() {
             <h1 className="font-headline text-[26px] font-bold tracking-[-0.5px]">
               {isEs ? 'Centro de Control SaaS' : 'SaaS Control Center'}
             </h1>
-            <p className="text-sm text-[#A7A19A]">
+            <p className="text-sm text-[#475569]">
               {isEs
                 ? 'Administra barberías registradas, facturación, planes comerciales y auditoría global.'
                 : 'Manage registered barbershops, billing, commercial plans, and global audit logs.'}
@@ -663,15 +663,15 @@ export default function SuperadminPage() {
         </div>
 
         {notice && (
-          <div className="flex items-center justify-between gap-3 px-4 py-3 rounded-[14px] bg-[#1D3329] border border-[#4E9B78]/40 text-sm text-[#F4EFE8]">
+          <div className="flex items-center justify-between gap-3 px-4 py-3 rounded-[14px] bg-[#ECFDF5] border border-[#16A34A]/40 text-sm text-[#111827]">
             <div className="flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-[#4E9B78] shrink-0" />
+              <CheckCircle2 className="w-4 h-4 text-[#16A34A] shrink-0" />
               <span>{notice}</span>
             </div>
             <button
               type="button"
               onClick={() => setNotice(null)}
-              className="text-xs text-[#A7A19A] hover:text-[#F4EFE8] cursor-pointer"
+              className="text-xs text-[#475569] hover:text-[#111827] cursor-pointer"
             >
               {isEs ? 'Cerrar' : 'Close'}
             </button>
@@ -718,7 +718,7 @@ export default function SuperadminPage() {
         <div
           role="tablist"
           aria-label={isEs ? 'Secciones Superadmin' : 'Superadmin sections'}
-          className="flex flex-wrap gap-2 border-b border-[#383838] pb-3"
+          className="flex flex-wrap gap-2 border-b border-[#E2E8F0] pb-3"
         >
           {(
             [
@@ -740,8 +740,8 @@ export default function SuperadminPage() {
                 className={[
                   'inline-flex items-center gap-2 px-4 py-2 rounded-[10px] text-xs font-semibold transition-colors cursor-pointer',
                   active
-                    ? 'bg-[#C47B4A] text-[#171717]'
-                    : 'bg-[#252525] text-[#A7A19A] border border-[#383838] hover:text-[#F4EFE8]',
+                    ? 'bg-[#507DE9] text-white'
+                    : 'bg-[#FFFFFF] text-[#475569] border border-[#E2E8F0] hover:text-[#111827]',
                 ].join(' ')}
               >
                 <Icon className="w-4 h-4" />
@@ -812,7 +812,7 @@ export default function SuperadminPage() {
                 <h2 className="font-title text-base font-semibold">
                   {isEs ? 'Historial de Cobros y Suscripciones' : 'Subscription Billing History'}
                 </h2>
-                <p className="text-xs text-[#A7A19A]">
+                <p className="text-xs text-[#475569]">
                   {isEs
                     ? 'Pagos recurrentes vía Mercado Pago, Stripe y transferencias SPEI'
                     : 'Recurring payments via Mercado Pago, Stripe, and SPEI'}
@@ -879,8 +879,8 @@ export default function SuperadminPage() {
                     </div>
                   </div>
 
-                  <div className="pt-3 border-t border-[#2B2B2B] flex items-center justify-between text-xs">
-                    <span className="text-[#A7A19A]">
+                  <div className="pt-3 border-t border-[#E2E8F0] flex items-center justify-between text-xs">
+                    <span className="text-[#475569]">
                       {isEs ? 'Kiosco & Checador GPS' : 'GPS Check-in & Kiosk'}
                     </span>
                     <button
@@ -892,7 +892,7 @@ export default function SuperadminPage() {
                       }
                       className={[
                         'px-2.5 py-1 rounded-[6px] font-semibold cursor-pointer',
-                        plan.gpsKiosk ? 'bg-[#1D3329] text-[#4E9B78]' : 'bg-[#303030] text-[#A7A19A]',
+                        plan.gpsKiosk ? 'bg-[#ECFDF5] text-[#16A34A]' : 'bg-[#F1F5F9] text-[#475569]',
                       ].join(' ')}
                     >
                       {plan.gpsKiosk ? (isEs ? 'Incluido' : 'Included') : isEs ? 'No incluido' : 'Disabled'}
@@ -926,20 +926,20 @@ export default function SuperadminPage() {
               <h2 className="font-title text-base font-semibold">
                 {isEs ? 'Registro de Auditoría Global' : 'Global Audit Log'}
               </h2>
-              <div className="divide-y divide-[#2B2B2B]">
+              <div className="divide-y divide-[#E2E8F0]">
                 {auditLogs.map((log) => (
                   <div key={log.id} className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div>
-                      <p className="text-sm font-medium text-[#F4EFE8]">{log.action}</p>
-                      <p className="text-xs text-[#A7A19A]">
-                        {log.target} · <span className="text-[#C47B4A]">{log.actor}</span>
+                      <p className="text-sm font-medium text-[#111827]">{log.action}</p>
+                      <p className="text-xs text-[#475569]">
+                        {log.target} · <span className="text-[#507DE9]">{log.actor}</span>
                       </p>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
                       <Badge variant={log.severity === 'danger' ? 'danger' : log.severity === 'warning' ? 'warning' : 'neutral'}>
                         {log.severity.toUpperCase()}
                       </Badge>
-                      <span className="text-xs text-[#A7A19A] tabular-nums">{log.timestamp}</span>
+                      <span className="text-xs text-[#475569] tabular-nums">{log.timestamp}</span>
                     </div>
                   </div>
                 ))}
@@ -948,7 +948,7 @@ export default function SuperadminPage() {
 
             <Card padding="lg" className="lg:col-span-4 space-y-4 h-fit">
               <div className="flex items-center gap-2">
-                <Settings2 className="w-4 h-4 text-[#C47B4A]" />
+                <Settings2 className="w-4 h-4 text-[#507DE9]" />
                 <h2 className="font-title text-base font-semibold">
                   {isEs ? 'Parámetros Globales SaaS' : 'Global SaaS Parameters'}
                 </h2>
@@ -965,7 +965,7 @@ export default function SuperadminPage() {
                 value={autoSuspendDays}
                 onChange={(e) => setAutoSuspendDays(e.target.value)}
               />
-              <div className="flex items-center justify-between p-3 rounded-[10px] bg-[#171717] border border-[#383838]">
+              <div className="flex items-center justify-between p-3 rounded-[10px] bg-[#F8FAFC] border border-[#E2E8F0]">
                 <span className="text-xs font-medium">
                   {isEs ? 'Modo mantenimiento global' : 'Global maintenance mode'}
                 </span>
@@ -974,7 +974,7 @@ export default function SuperadminPage() {
                   onClick={() => setMaintenanceMode((v) => !v)}
                   className={[
                     'px-2.5 py-1 rounded-[6px] text-xs font-semibold cursor-pointer',
-                    maintenanceMode ? 'bg-[#3A1E1E] text-[#D65F5F]' : 'bg-[#1D3329] text-[#4E9B78]',
+                    maintenanceMode ? 'bg-[#FEF2F2] text-[#DC2626]' : 'bg-[#ECFDF5] text-[#16A34A]',
                   ].join(' ')}
                 >
                   {maintenanceMode ? 'ON' : 'OFF'}
@@ -1003,21 +1003,21 @@ export default function SuperadminPage() {
       >
         {selectedTenant && (
           <div className="space-y-4 text-sm">
-            <div className="grid grid-cols-2 gap-3 p-3.5 rounded-[10px] bg-[#171717] border border-[#383838]">
+            <div className="grid grid-cols-2 gap-3 p-3.5 rounded-[10px] bg-[#F8FAFC] border border-[#E2E8F0]">
               <div>
-                <p className="text-xs text-[#A7A19A]">{isEs ? 'Propietario' : 'Owner'}</p>
+                <p className="text-xs text-[#475569]">{isEs ? 'Propietario' : 'Owner'}</p>
                 <p className="font-medium">{selectedTenant.owner}</p>
               </div>
               <div>
-                <p className="text-xs text-[#A7A19A]">{isEs ? 'Correo' : 'Email'}</p>
+                <p className="text-xs text-[#475569]">{isEs ? 'Correo' : 'Email'}</p>
                 <p className="font-medium">{selectedTenant.email}</p>
               </div>
               <div>
-                <p className="text-xs text-[#A7A19A]">{isEs ? 'Ciudad' : 'City'}</p>
+                <p className="text-xs text-[#475569]">{isEs ? 'Ciudad' : 'City'}</p>
                 <p className="font-medium">{selectedTenant.city}</p>
               </div>
               <div>
-                <p className="text-xs text-[#A7A19A]">{isEs ? 'Fecha de alta' : 'Created at'}</p>
+                <p className="text-xs text-[#475569]">{isEs ? 'Fecha de alta' : 'Created at'}</p>
                 <p className="font-medium tabular-nums">{selectedTenant.createdAt}</p>
               </div>
             </div>

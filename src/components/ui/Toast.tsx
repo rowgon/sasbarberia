@@ -73,10 +73,10 @@ const TYPE_ICON: Record<ToastType, ComponentType<{ className?: string }>> = {
 };
 
 const TYPE_BG: Record<ToastType, string> = {
-  success: 'bg-[#1E2E26] border-[#4E9B78]/40',
-  error: 'bg-[#3A1E1E] border-[#D65F5F]/40',
-  warning: 'bg-[#2E2719] border-[#D9A441]/40',
-  info: 'bg-[#1D3329] border-[#C47B4A]/40',
+  success: 'bg-[#ECFDF5] border-[#16A34A]/40',
+  error: 'bg-[#FEF2F2] border-[#DC2626]/40',
+  warning: 'bg-[#2E2719] border-[#D97706]/40',
+  info: 'bg-[#ECFDF5] border-[#507DE9]/40',
 };
 
 export function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: (id: string) => void }) {
@@ -87,7 +87,7 @@ export function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: (id: 
     <div
       key={toast.id}
       className={[
-        'flex items-center justify-between gap-3 px-4 py-3 rounded-[12px] border text-sm text-[#F4EFE8]',
+        'flex items-center justify-between gap-3 px-4 py-3 rounded-[12px] border text-sm text-[#111827]',
         bgClass,
         'animate-in fade-in slide-in-from-right-2 duration-200',
       ].join(' ')}
@@ -95,16 +95,16 @@ export function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: (id: 
       <div className="flex items-center gap-2">
         <Icon className="w-4 h-4" />
         <div>
-          <p className="font-medium text-[#F4EFE8]">{toast.title}</p>
+          <p className="font-medium text-[#111827]">{toast.title}</p>
           {toast.description && (
-            <p className="text-xs text-[#A7A19A] mt-0.5">{toast.description}</p>
+            <p className="text-xs text-[#475569] mt-0.5">{toast.description}</p>
           )}
         </div>
       </div>
       <button
         type="button"
         onClick={() => onDismiss(toast.id)}
-        className="text-[#A7A19A] hover:text-[#F4EFE8] cursor-pointer"
+        className="text-[#475569] hover:text-[#111827] cursor-pointer"
       >
         <X className="w-3 h-3" />
       </button>

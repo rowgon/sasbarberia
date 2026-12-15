@@ -19,8 +19,18 @@ import type {
   Service,
 } from '@/types/barberos';
 
+import {
+  CLIENT_BARBERS,
+  CLIENT_BRANCHES,
+  CLIENT_CUSTOMERS,
+  CLIENT_PRODUCTS,
+  CLIENT_SERVICES,
+  buildInitialAppointments,
+  buildInitialAttendance,
+} from '@/data/clientSeed';
+
 const TODAY_ISO = new Date().toISOString().slice(0, 10);
-const STORAGE_KEY = 'barberos:state';
+const STORAGE_KEY = 'barbershop-mx:v2:state';
 
 type PersistedState = {
   activeBranchId: BranchId;
@@ -47,76 +57,9 @@ function loadPersistedState(): Partial<PersistedState> {
   }
 }
 
-export const INITIAL_BRANCHES: Branch[] = [
-  {
-    id: 'centro',
-    name: 'Sucursal Centro',
-    address: 'Av. Álvaro Obregón 142, Roma Norte, CDMX',
-    phone: '+52 55 4120 8890',
-    openHours: '09:00 - 21:00',
-    lat: 19.4184,
-    lng: -99.1618,
-    geofenceRadiusM: 120,
-  },
-  {
-    id: 'norte',
-    name: 'Sucursal Norte',
-    address: 'Av. Insurgentes Norte 890, Lindavista, CDMX',
-    phone: '+52 55 5586 3412',
-    openHours: '10:00 - 21:00',
-    lat: 19.489,
-    lng: -99.131,
-    geofenceRadiusM: 120,
-  },
-];
+export const INITIAL_BRANCHES: Branch[] = CLIENT_BRANCHES;
 
-export const INITIAL_BARBERS: Barber[] = [
-  {
-    id: 'barber-mateo',
-    name: 'Mateo Silva',
-    role: 'Maestro Barbero',
-    roleEn: 'Master Barber',
-    branchId: 'centro',
-    status: 'busy',
-    commissionRate: 0.45,
-    specialty: 'Corte clásico, navaja y diseño de barba',
-    specialtyEn: 'Classic cut, straight razor & beard sculpting',
-    phone: '+52 55 3102 4411',
-    avatarInitials: 'MS',
-    completedToday: 6,
-    revenueToday: 2940,
-  },
-  {
-    id: 'barber-carlos',
-    name: 'Carlos Ruiz',
-    role: 'Barbero Senior',
-    roleEn: 'Senior Barber',
-    branchId: 'centro',
-    status: 'available',
-    commissionRate: 0.4,
-    specialty: 'Fade degradado, crop texturizado',
-    specialtyEn: 'Skin fade, textured crop',
-    phone: '+52 55 2890 7734',
-    avatarInitials: 'CR',
-    completedToday: 5,
-    revenueToday: 2180,
-  },
-  {
-    id: 'barber-diego',
-    name: 'Diego Vega',
-    role: 'Especialista en Barba',
-    roleEn: 'Beard Specialist',
-    branchId: 'norte',
-    status: 'available',
-    commissionRate: 0.4,
-    specialty: 'Ritual de toalla caliente y perfilado',
-    specialtyEn: 'Hot towel ritual & beard detailing',
-    phone: '+52 55 6120 9981',
-    avatarInitials: 'DV',
-    completedToday: 4,
-    revenueToday: 1640,
-  },
-];
+export const INITIAL_BARBERS: Barber[] = CLIENT_BARBERS;
 
 export const INITIAL_SERVICES: Service[] = [
   {
@@ -637,36 +580,39 @@ interface BarberOSContextValue {
 const BarberOSContext = createContext<BarberOSContextValue | undefined>(undefined);
 
 export function BarberOSProvider({ children }: { children: React.ReactNode }) {
-  const [activeBranchId, setActiveBranchId] = useState<BranchId>('centro');
-  const [barbers, setBarbers] = useState<Barber[]>(INITIAL_BARBERS);
-  const [services, setServices] = useState<Service[]>(INITIAL_SERVICES);
-  const [products, setProducts] = useState<Product[]>(INITIAL_PRODUCTS);
-  const [customers, setCustomers] = useState<Customer[]>(INITIAL_CUSTOMERS);
-  const [appointments, setAppointments] = useState<Appointment[]>(INITIAL_APPOINTMENTS);
-  const [sales, setSales] = useState<Sale[]>(INITIAL_SALES);
-  const [cashRegister, setCashRegister] = useState<CashRegisterState>(INITIAL_CASH_REGISTER);
-  const [attendance, setAttendance] = useState<AttendanceRecord[]>(INITIAL_ATTENDANCE);
-  const [notifications, setNotifications] = useState<NotificationItem[]>(INITIAL_NOTIFICATIONS);
-  const [isHydrated, setIsHydrated] = useState(false);
+  const persisted = loadPersistedState();
+
+  const [activeBranchId, setActiveBranchId] = useState<BranchId>(
+    persisted.activeBranchId ?? 'recreo'
+  );
+  const [barbers, setBarbers] = useState<Barber[]>(
+    persisted.barbers ?? INITIAL_BARBERS
+  );
+  const [services, setServices] = useState<Service[]>(
+    persisted.services ?? CLIENT_SERVICES
+  );
+  const [products, setProducts] = useState<Product[]>(
+    persisted.products ?? CLIENT_PRODUCTS
+  );
+  const [customers, setCustomers] = useState<Customer[]>(
+    persisted.customers ?? CLIENT_CUSTOMERS
+  );
+  const [appointments, setAppointments] = useState<Appointment[]>(
+    persisted.appointments ?? buildInitialAppointments(TODAY_ISO)
+  );
+  const [sales, setSales] = useState<Sale[]>(persisted.sales ?? INITIAL_SALES);
+  const [cashRegister, setCashRegister] = useState<CashRegisterState>(
+    persisted.cashRegister ?? INITIAL_CASH_REGISTER
+  );
+  const [attendance, setAttendance] = useState<AttendanceRecord[]>(
+    persisted.attendance ?? buildInitialAttendance(TODAY_ISO)
+  );
+  const [notifications, setNotifications] = useState<NotificationItem[]>(
+    persisted.notifications ?? INITIAL_NOTIFICATIONS
+  );
 
   useEffect(() => {
-    const persisted = loadPersistedState();
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (persisted.activeBranchId) setActiveBranchId(persisted.activeBranchId);
-    if (persisted.barbers) setBarbers(persisted.barbers);
-    if (persisted.services) setServices(persisted.services);
-    if (persisted.products) setProducts(persisted.products);
-    if (persisted.customers) setCustomers(persisted.customers);
-    if (persisted.appointments) setAppointments(persisted.appointments);
-    if (persisted.sales) setSales(persisted.sales);
-    if (persisted.cashRegister) setCashRegister(persisted.cashRegister);
-    if (persisted.attendance) setAttendance(persisted.attendance);
-    if (persisted.notifications) setNotifications(persisted.notifications);
-    setIsHydrated(true);
-  }, []);
-
-  useEffect(() => {
-    if (!isHydrated || typeof window === 'undefined') return;
+    if (typeof window === 'undefined') return;
     const state: PersistedState = {
       activeBranchId,
       barbers,
@@ -681,7 +627,6 @@ export function BarberOSProvider({ children }: { children: React.ReactNode }) {
     };
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   }, [
-    isHydrated,
     activeBranchId,
     barbers,
     services,

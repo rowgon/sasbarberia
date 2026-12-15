@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { useBarberOS } from '@/context/BarberOSContext';
 import { useLocale } from '@/i18n/LocaleContext';
+import { haversineMeters } from '@/lib/geo';
 import { Badge, Button, Card, Input } from '@/components/ui';
 import type { BarberStatus } from '@/types/barberos';
 
@@ -34,18 +35,8 @@ const BARBER_ACCOUNTS: Array<{
   { barberId: 'barber-mateo', email: 'mateo@barberos.example', pin: '1234' },
   { barberId: 'barber-carlos', email: 'carlos@barberos.example', pin: '2345' },
   { barberId: 'barber-diego', email: 'diego@barberos.example', pin: '3456' },
+  { barberId: 'barber-alejandro', email: 'alejandro@barberos.example', pin: '4567' },
 ];
-
-function haversineMeters(lat1: number, lon1: number, lat2: number, lon2: number): number {
-  const toRad = (deg: number) => (deg * Math.PI) / 180;
-  const R = 6371000;
-  const dLat = toRad(lat2 - lat1);
-  const dLon = toRad(lon2 - lon1);
-  const a =
-    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
-  return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
-}
 
 export default function BarberoPortalPage() {
   const { locale, setLocale, formatCurrency } = useLocale();
@@ -225,9 +216,9 @@ export default function BarberoPortalPage() {
 
   const canClockAction = gpsStatus === 'verified' && isFactorVerified;
 
-  const handleAttendanceAction = (action: 'in' | 'out' | 'break') => {
+  const handleAttendanceAction = async (action: 'in' | 'out' | 'break') => {
     if (!activeBarber) return;
-    if (gpsStatus !== 'verified') {
+    if (gpsStatus !== 'verified' || !coords) {
       setFeedback(
         isEs
           ? 'Bloqueado: estás fuera del perímetro GPS de la sucursal.'
@@ -243,6 +234,35 @@ export default function BarberoPortalPage() {
       );
       return;
     }
+
+    try {
+      const res = await fetch('/api/attendance', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          barberId: activeBarber.id,
+          branchId: activeBranchId,
+          action,
+          method: verifyMethod,
+          pin: verifyMethod === 'pin' ? checkPin : undefined,
+          lat: coords.lat,
+          lng: coords.lng,
+        }),
+      });
+      if (!res.ok) {
+        const err = (await res.json()) as { error?: string };
+        setFeedback(
+          err.error ??
+            (isEs
+              ? 'Asistencia rechazada por validación GPS/PIN del servidor.'
+              : 'Attendance rejected by server GPS/PIN check.')
+        );
+        return;
+      }
+    } catch {
+      // Offline fallback continues below
+    }
+
     if (action === 'in') {
       toggleBarberAttendance(activeBarber.id);
       updateBarberStatus(activeBarber.id, 'available');
@@ -277,16 +297,16 @@ export default function BarberoPortalPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#171717] text-[#F4EFE8] flex flex-col">
+    <div className="min-h-screen bg-[#F8FAFC] text-[#111827] flex flex-col">
       {/* Standalone Mobile-First Barber Header */}
-      <header className="h-[68px] bg-[#202020] border-b border-[#383838] px-4 sm:px-6 flex items-center justify-between gap-3 sticky top-0 z-30">
+      <header className="h-[68px] bg-[#FFFFFF] border-b border-[#E2E8F0] px-4 sm:px-6 flex items-center justify-between gap-3 sticky top-0 z-30">
         <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-[10px] bg-[#C47B4A] text-[#171717] flex items-center justify-center">
+          <div className="w-9 h-9 rounded-[10px] bg-[#507DE9] text-white flex items-center justify-center">
             <Scissors className="w-5 h-5" aria-hidden="true" />
           </div>
           <div>
             <p className="font-display text-sm font-bold leading-tight">BarberOS · Barbero</p>
-            <p className="text-[11px] text-[#A7A19A] tabular-nums">{nowTime}</p>
+            <p className="text-[11px] text-[#475569] tabular-nums">{nowTime}</p>
           </div>
         </div>
 
@@ -294,8 +314,8 @@ export default function BarberoPortalPage() {
           <select
             aria-label={isEs ? 'Sucursal' : 'Branch'}
             value={activeBranchId}
-            onChange={(e) => setActiveBranchId(e.target.value as 'centro' | 'norte')}
-            className="h-9 rounded-[10px] bg-[#252525] border border-[#383838] px-3 text-xs font-medium text-[#F4EFE8] focus:outline-none focus:border-[#C47B4A]"
+            onChange={(e) => setActiveBranchId(e.target.value)}
+            className="h-9 rounded-[10px] bg-[#FFFFFF] border border-[#E2E8F0] px-3 text-xs font-medium text-[#111827] focus:outline-none focus:border-[#507DE9]"
           >
             {branches.map((b) => (
               <option key={b.id} value={b.id}>
@@ -307,7 +327,7 @@ export default function BarberoPortalPage() {
           <button
             type="button"
             onClick={() => setLocale(isEs ? 'en' : 'es')}
-            className="h-9 px-2.5 rounded-[10px] bg-[#252525] border border-[#383838] text-xs font-semibold text-[#C47B4A] cursor-pointer"
+            className="h-9 px-2.5 rounded-[10px] bg-[#FFFFFF] border border-[#E2E8F0] text-xs font-semibold text-[#507DE9] cursor-pointer"
           >
             {locale.toUpperCase()}
           </button>
@@ -333,13 +353,13 @@ export default function BarberoPortalPage() {
           /* STEP 1: BARBER LOGIN */
           <Card padding="lg" className="max-w-md mx-auto space-y-5 mt-4">
             <div className="text-center space-y-1">
-              <div className="w-12 h-12 rounded-[12px] bg-[#3D2719] text-[#C47B4A] flex items-center justify-center mx-auto mb-2">
+              <div className="w-12 h-12 rounded-[12px] bg-[#EEF2FF] text-[#507DE9] flex items-center justify-center mx-auto mb-2">
                 <UserCheck className="w-6 h-6" />
               </div>
               <h1 className="font-headline text-xl font-bold">
                 {isEs ? 'Iniciar sesión · Barbero' : 'Barber Sign In'}
               </h1>
-              <p className="text-xs text-[#A7A19A]">
+              <p className="text-xs text-[#475569]">
                 {isEs
                   ? 'Accede a tu cuenta personal para marcar asistencia con GPS, ver tus citas y comisiones.'
                   : 'Sign in to your personal account to clock in with GPS, view appointments, and track commissions.'}
@@ -364,7 +384,7 @@ export default function BarberoPortalPage() {
               />
 
               {loginError && (
-                <p role="alert" className="text-xs text-[#D65F5F]">
+                <p role="alert" className="text-xs text-[#DC2626]">
                   {loginError}
                 </p>
               )}
@@ -374,8 +394,8 @@ export default function BarberoPortalPage() {
               </Button>
             </form>
 
-            <div className="pt-3 border-t border-[#2B2B2B] space-y-2">
-              <p className="text-[11px] text-[#A7A19A] text-center">
+            <div className="pt-3 border-t border-[#E2E8F0] space-y-2">
+              <p className="text-[11px] text-[#475569] text-center">
                 {isEs ? 'Accesos rápidos de prueba:' : 'Quick demo accounts:'}
               </p>
               <div className="flex flex-wrap justify-center gap-2">
@@ -390,7 +410,7 @@ export default function BarberoPortalPage() {
                         setLoginPassword(acc.pin);
                         setLoginError('');
                       }}
-                      className="text-[11px] px-2.5 py-1.5 rounded-[8px] bg-[#171717] border border-[#383838] text-[#A7A19A] hover:text-[#F4EFE8] hover:border-[#C47B4A]/60 cursor-pointer"
+                      className="text-[11px] px-2.5 py-1.5 rounded-[8px] bg-[#F8FAFC] border border-[#E2E8F0] text-[#475569] hover:text-[#111827] hover:border-[#507DE9]/60 cursor-pointer"
                     >
                       {b?.name.split(' ')[0]} ({acc.pin})
                     </button>
@@ -400,7 +420,7 @@ export default function BarberoPortalPage() {
             </div>
 
             <div className="text-center pt-1">
-              <Link href="/" className="text-xs text-[#A7A19A] hover:text-[#C47B4A]">
+              <Link href="/" className="text-xs text-[#475569] hover:text-[#507DE9]">
                 {isEs ? '← Ir al panel de administración' : '← Go to admin panel'}
               </Link>
             </div>
@@ -411,7 +431,7 @@ export default function BarberoPortalPage() {
             {/* Barber Profile Header */}
             <Card padding="md" className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-full bg-[#C47B4A]/20 border border-[#C47B4A] text-[#C47B4A] font-bold flex items-center justify-center">
+                <div className="w-12 h-12 rounded-full bg-[#507DE9]/20 border border-[#507DE9] text-[#507DE9] font-bold flex items-center justify-center">
                   {activeBarber.avatarInitials}
                 </div>
                 <div>
@@ -421,7 +441,7 @@ export default function BarberoPortalPage() {
                       {statusBadge(activeBarber.status).label}
                     </Badge>
                   </div>
-                  <p className="text-xs text-[#A7A19A]">
+                  <p className="text-xs text-[#475569]">
                     {isEs ? activeBarber.role : activeBarber.roleEn} ·{' '}
                     {barberAttendance?.checkIn
                       ? `${isEs ? 'Entrada hoy' : 'In today'}: ${barberAttendance.checkIn}`
@@ -433,10 +453,10 @@ export default function BarberoPortalPage() {
               </div>
               <div className="flex items-center gap-4 tabular-nums">
                 <div className="text-right">
-                  <p className="text-[11px] text-[#A7A19A]">
+                  <p className="text-[11px] text-[#475569]">
                     {isEs ? 'Comisión hoy' : 'Commission today'}
                   </p>
-                  <p className="font-headline text-lg font-bold text-[#C47B4A]">
+                  <p className="font-headline text-lg font-bold text-[#507DE9]">
                     {formatCurrency(Math.round(activeBarber.revenueToday * activeBarber.commissionRate))}
                   </p>
                 </div>
@@ -448,10 +468,10 @@ export default function BarberoPortalPage() {
               padding="md"
               className={
                 gpsStatus === 'verified'
-                  ? 'border-[#4E9B78]/60 bg-[#1D3329]/30'
+                  ? 'border-[#16A34A]/60 bg-[#ECFDF5]/30'
                   : gpsStatus === 'outside' || gpsStatus === 'error'
-                  ? 'border-[#D65F5F]/60 bg-[#3A1E1E]/30'
-                  : 'border-[#383838]'
+                  ? 'border-[#DC2626]/60 bg-[#FEF2F2]/30'
+                  : 'border-[#E2E8F0]'
               }
             >
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -460,10 +480,10 @@ export default function BarberoPortalPage() {
                     className={[
                       'w-10 h-10 rounded-[10px] flex items-center justify-center shrink-0',
                       gpsStatus === 'verified'
-                        ? 'bg-[#4E9B78]/20 text-[#4E9B78]'
+                        ? 'bg-[#16A34A]/20 text-[#16A34A]'
                         : gpsStatus === 'outside' || gpsStatus === 'error'
-                        ? 'bg-[#D65F5F]/20 text-[#D65F5F]'
-                        : 'bg-[#303030] text-[#C47B4A]',
+                        ? 'bg-[#DC2626]/20 text-[#DC2626]'
+                        : 'bg-[#F1F5F9] text-[#507DE9]',
                     ].join(' ')}
                   >
                     {gpsStatus === 'verified' ? (
@@ -497,7 +517,7 @@ export default function BarberoPortalPage() {
                         </Badge>
                       )}
                     </div>
-                    <p className="text-xs text-[#A7A19A]">
+                    <p className="text-xs text-[#475569]">
                       {gpsStatus === 'error'
                         ? gpsErrorMsg
                         : coords
@@ -532,14 +552,14 @@ export default function BarberoPortalPage() {
                   <h2 className="font-title text-base font-semibold">
                     {isEs ? '2. Confirmar Asistencia (PIN o QR de Sucursal)' : '2. Confirm Attendance (PIN or Branch QR)'}
                   </h2>
-                  <p className="text-xs text-[#A7A19A]">
+                  <p className="text-xs text-[#475569]">
                     {isEs
                       ? 'Para evitar suplantación, confirma con tu PIN o escanea el QR de recepción.'
                       : 'To prevent buddy-punching, confirm with your PIN or scan the front-desk QR.'}
                   </p>
                 </div>
 
-                <div className="inline-flex rounded-[10px] bg-[#171717] border border-[#383838] p-1 self-start">
+                <div className="inline-flex rounded-[10px] bg-[#F8FAFC] border border-[#E2E8F0] p-1 self-start">
                   <button
                     type="button"
                     onClick={() => {
@@ -548,7 +568,7 @@ export default function BarberoPortalPage() {
                     }}
                     className={[
                       'px-3 py-1.5 rounded-[8px] text-xs font-medium cursor-pointer',
-                      verifyMethod === 'pin' ? 'bg-[#C47B4A] text-[#171717]' : 'text-[#A7A19A]',
+                      verifyMethod === 'pin' ? 'bg-[#507DE9] text-white' : 'text-[#475569]',
                     ].join(' ')}
                   >
                     PIN
@@ -558,7 +578,7 @@ export default function BarberoPortalPage() {
                     onClick={() => setVerifyMethod('qr')}
                     className={[
                       'px-3 py-1.5 rounded-[8px] text-xs font-medium inline-flex items-center gap-1 cursor-pointer',
-                      verifyMethod === 'qr' ? 'bg-[#C47B4A] text-[#171717]' : 'text-[#A7A19A]',
+                      verifyMethod === 'qr' ? 'bg-[#507DE9] text-white' : 'text-[#475569]',
                     ].join(' ')}
                   >
                     <QrCode className="w-3.5 h-3.5" />
@@ -586,16 +606,16 @@ export default function BarberoPortalPage() {
                   )}
                 </div>
               ) : (
-                <div className="flex flex-col sm:flex-row items-center gap-4 p-4 rounded-[12px] bg-[#171717] border border-[#383838]">
-                  <div className="w-24 h-24 rounded-[10px] bg-[#252525] border border-dashed border-[#C47B4A]/60 flex items-center justify-center overflow-hidden shrink-0">
+                <div className="flex flex-col sm:flex-row items-center gap-4 p-4 rounded-[12px] bg-[#F8FAFC] border border-[#E2E8F0]">
+                  <div className="w-24 h-24 rounded-[10px] bg-[#FFFFFF] border border-dashed border-[#507DE9]/60 flex items-center justify-center overflow-hidden shrink-0">
                     {cameraActive ? (
                       <video ref={videoRef} autoPlay playsInline muted className="w-full h-full object-cover" />
                     ) : (
-                      <QrCode className="w-10 h-10 text-[#C47B4A]" />
+                      <QrCode className="w-10 h-10 text-[#507DE9]" />
                     )}
                   </div>
                   <div className="space-y-2 flex-1">
-                    <p className="text-xs text-[#A7A19A]">
+                    <p className="text-xs text-[#475569]">
                       {qrScanned
                         ? isEs
                           ? `QR de ${activeBranch.name} validado correctamente.`
@@ -619,9 +639,9 @@ export default function BarberoPortalPage() {
               {gpsStatus !== 'verified' && (
                 <div
                   role="alert"
-                  className="rounded-[10px] bg-[#D65F5F]/15 border border-[#D65F5F]/40 px-3.5 py-2.5 flex items-center gap-2 text-xs text-[#F4EFE8]"
+                  className="rounded-[10px] bg-[#DC2626]/15 border border-[#DC2626]/40 px-3.5 py-2.5 flex items-center gap-2 text-xs text-[#111827]"
                 >
-                  <AlertTriangle className="w-4 h-4 text-[#D65F5F] shrink-0" />
+                  <AlertTriangle className="w-4 h-4 text-[#DC2626] shrink-0" />
                   <span>
                     {isEs
                       ? 'Asistencia bloqueada: verifica primero que estás dentro de la sucursal por GPS.'
@@ -633,9 +653,9 @@ export default function BarberoPortalPage() {
               {feedback && (
                 <div
                   role="status"
-                  className="rounded-[10px] bg-[#1D3329] border border-[#4E9B78]/40 px-3.5 py-2.5 flex items-center gap-2 text-xs text-[#F4EFE8]"
+                  className="rounded-[10px] bg-[#ECFDF5] border border-[#16A34A]/40 px-3.5 py-2.5 flex items-center gap-2 text-xs text-[#111827]"
                 >
-                  <CheckCircle2 className="w-4 h-4 text-[#4E9B78] shrink-0" />
+                  <CheckCircle2 className="w-4 h-4 text-[#16A34A] shrink-0" />
                   <span>{feedback}</span>
                 </div>
               )}
@@ -675,7 +695,7 @@ export default function BarberoPortalPage() {
             <Card padding="lg" className="space-y-3">
               <div className="flex items-center justify-between">
                 <h2 className="font-title text-base font-semibold flex items-center gap-2">
-                  <Calendar className="w-4 h-4 text-[#C47B4A]" />
+                  <Calendar className="w-4 h-4 text-[#507DE9]" />
                   {isEs ? 'Mis citas de hoy' : 'My appointments today'}
                 </h2>
                 <Badge variant="neutral" className="tabular-nums">
@@ -684,21 +704,21 @@ export default function BarberoPortalPage() {
               </div>
 
               {barberAppointments.length === 0 ? (
-                <p className="text-sm text-[#A7A19A]">
+                <p className="text-sm text-[#475569]">
                   {isEs ? 'No tienes citas asignadas hoy.' : 'No appointments assigned today.'}
                 </p>
               ) : (
-                <div className="divide-y divide-[#2B2B2B]">
+                <div className="divide-y divide-[#E2E8F0]">
                   {barberAppointments.map((apt) => (
                     <div key={apt.id} className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                       <div className="flex items-center gap-3">
-                        <span className="inline-flex items-center gap-1 text-xs font-semibold tabular-nums text-[#C47B4A] bg-[#3D2719] px-2.5 py-1 rounded-[6px]">
+                        <span className="inline-flex items-center gap-1 text-xs font-semibold tabular-nums text-[#507DE9] bg-[#EEF2FF] px-2.5 py-1 rounded-[6px]">
                           <Clock className="w-3 h-3" />
                           {apt.time}
                         </span>
                         <div>
-                          <p className="text-sm font-medium text-[#F4EFE8]">{apt.customerName}</p>
-                          <p className="text-xs text-[#A7A19A]">
+                          <p className="text-sm font-medium text-[#111827]">{apt.customerName}</p>
+                          <p className="text-xs text-[#475569]">
                             {apt.serviceName} · {formatCurrency(apt.price)}
                           </p>
                         </div>
@@ -708,7 +728,7 @@ export default function BarberoPortalPage() {
                           <Button
                             size="sm"
                             variant="secondary"
-                            leftIcon={<Play className="w-3 h-3 text-[#C47B4A]" />}
+                            leftIcon={<Play className="w-3 h-3 text-[#507DE9]" />}
                             onClick={() => updateAppointmentStatus(apt.id, 'in_progress')}
                           >
                             {isEs ? 'Iniciar' : 'Start'}

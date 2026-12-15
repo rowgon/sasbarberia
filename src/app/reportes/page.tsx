@@ -140,21 +140,21 @@ export default function ReportesPage() {
         label: isEs ? 'Efectivo' : 'Cash',
         amount: cashTotal,
         pct: Math.round((cashTotal / total) * 100),
-        color: 'bg-[#4E9B78]',
+        color: 'bg-[#16A34A]',
       },
       {
         key: 'card',
         label: isEs ? 'Tarjeta' : 'Card',
         amount: cardTotal,
         pct: Math.round((cardTotal / total) * 100),
-        color: 'bg-[#C47B4A]',
+        color: 'bg-[#507DE9]',
       },
       {
         key: 'transfer',
         label: isEs ? 'Transferencia' : 'Transfer',
         amount: transferTotal,
         pct: Math.round((transferTotal / total) * 100),
-        color: 'bg-[#D9A441]',
+        color: 'bg-[#D97706]',
       },
     ];
   }, [filteredSales, cashRegister, branchFilter, isEs]);
@@ -220,8 +220,8 @@ export default function ReportesPage() {
       header: isEs ? 'Barbero' : 'Barber',
       render: (r) => (
         <div>
-          <p className="font-medium text-[#F4EFE8]">{r.name}</p>
-          <p className="text-xs text-[#A7A19A]">{r.branchName}</p>
+          <p className="font-medium text-[#111827]">{r.name}</p>
+          <p className="text-xs text-[#475569]">{r.branchName}</p>
         </div>
       ),
     },
@@ -242,7 +242,7 @@ export default function ReportesPage() {
       header: isEs ? 'Comisión' : 'Commission',
       align: 'right',
       render: (r) => (
-        <span className="tabular-nums text-[#D9A441]">
+        <span className="tabular-nums text-[#D97706]">
           {formatCurrency(r.commissionAmount)} ({Math.round(r.commissionRate * 100)}%)
         </span>
       ),
@@ -252,7 +252,7 @@ export default function ReportesPage() {
       header: isEs ? 'Contribución neta' : 'Net contribution',
       align: 'right',
       render: (r) => (
-        <span className="tabular-nums font-semibold text-[#4E9B78]">
+        <span className="tabular-nums font-semibold text-[#16A34A]">
           {formatCurrency(r.netContribution)}
         </span>
       ),
@@ -270,10 +270,10 @@ export default function ReportesPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="font-headline text-2xl font-bold text-[#F4EFE8] tracking-[-0.4px]">
+          <h1 className="font-headline text-2xl font-bold text-[#111827] tracking-[-0.4px]">
             {isEs ? 'Reportes y Finanzas' : 'Reports & Financials'}
           </h1>
-          <p className="text-sm text-[#A7A19A] mt-1">
+          <p className="text-sm text-[#475569] mt-1">
             {isEs
               ? 'Rentabilidad, productividad por barbero y desglose de métodos de pago'
               : 'Profitability, barber productivity, and payment method breakdown'}
@@ -350,13 +350,13 @@ export default function ReportesPage() {
                   : 'Daily gross sales vs net profit comparison (MXN)'}
               </CardDescription>
             </div>
-            <div className="flex items-center gap-4 text-xs text-[#A7A19A]">
+            <div className="flex items-center gap-4 text-xs text-[#475569]">
               <span className="inline-flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-sm bg-[#C47B4A]" />
+                <span className="w-2.5 h-2.5 rounded-sm bg-[#507DE9]" />
                 {isEs ? 'Ingreso' : 'Revenue'}
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-sm bg-[#4E9B78]" />
+                <span className="w-2.5 h-2.5 rounded-sm bg-[#16A34A]" />
                 {isEs ? 'Utilidad' : 'Profit'}
               </span>
             </div>
@@ -374,21 +374,21 @@ export default function ReportesPage() {
                   >
                     <div className="w-full flex items-end justify-center gap-1.5 h-40">
                       <div
-                        className="w-4 sm:w-6 rounded-t-[6px] bg-[#C47B4A] transition-all"
+                        className="w-4 sm:w-6 rounded-t-[6px] bg-[#507DE9] transition-all"
                         style={{ height: `${revPct}%` }}
                         title={`${isEs ? 'Ingreso' : 'Revenue'}: ${formatCurrency(item.revenue)}`}
                       />
                       <div
-                        className="w-4 sm:w-6 rounded-t-[6px] bg-[#4E9B78] transition-all"
+                        className="w-4 sm:w-6 rounded-t-[6px] bg-[#16A34A] transition-all"
                         style={{ height: `${profPct}%` }}
                         title={`${isEs ? 'Utilidad' : 'Profit'}: ${formatCurrency(item.profit)}`}
                       />
                     </div>
                     <div className="text-center">
-                      <p className="text-xs font-medium text-[#F4EFE8]">
+                      <p className="text-xs font-medium text-[#111827]">
                         {isEs ? item.dayEs : item.dayEn}
                       </p>
-                      <p className="text-[11px] text-[#A7A19A] tabular-nums">
+                      <p className="text-[11px] text-[#475569] tabular-nums">
                         ${(item.revenue / 1000).toFixed(1)}k
                       </p>
                     </div>
@@ -416,13 +416,13 @@ export default function ReportesPage() {
             {paymentBreakdown.map((pm) => (
               <div key={pm.key} className="space-y-1.5">
                 <div className="flex items-center justify-between text-sm">
-                  <span className="text-[#F4EFE8] font-medium">{pm.label}</span>
-                  <span className="tabular-nums text-[#A7A19A]">
-                    <strong className="text-[#F4EFE8]">{formatCurrency(pm.amount)}</strong> ·{' '}
+                  <span className="text-[#111827] font-medium">{pm.label}</span>
+                  <span className="tabular-nums text-[#475569]">
+                    <strong className="text-[#111827]">{formatCurrency(pm.amount)}</strong> ·{' '}
                     {pm.pct}%
                   </span>
                 </div>
-                <div className="w-full h-2.5 rounded-full bg-[#171717] overflow-hidden border border-[#2B2B2B]">
+                <div className="w-full h-2.5 rounded-full bg-[#F8FAFC] overflow-hidden border border-[#E2E8F0]">
                   <div
                     className={`h-full rounded-full ${pm.color}`}
                     style={{ width: `${pm.pct}%` }}
@@ -436,7 +436,7 @@ export default function ReportesPage() {
 
       {/* Barber Productivity Table */}
       <div className="space-y-3">
-        <h2 className="font-title text-base font-semibold text-[#F4EFE8]">
+        <h2 className="font-title text-base font-semibold text-[#111827]">
           {isEs ? 'Productividad por barbero' : 'Barber productivity'}
         </h2>
         <DataTable

@@ -22,10 +22,10 @@ export function Card({
   return (
     <div
       className={[
-        'bg-[#252525] border border-[#383838] rounded-[14px]',
+        'bg-[#FFFFFF] border border-[#E2E8F0] rounded-[14px]',
         paddingClasses[padding],
         interactive &&
-          'hover:bg-[#303030] hover:border-[#C47B4A] hover:-translate-y-0.5 transition-all duration-120 ease-out cursor-pointer',
+          'hover:bg-[#F1F5F9] hover:border-[#507DE9] hover:-translate-y-0.5 transition-all duration-120 ease-out cursor-pointer',
         className,
       ]
         .filter(Boolean)
@@ -56,7 +56,7 @@ export function CardTitle({
 }: React.HTMLAttributes<HTMLHeadingElement>) {
   return (
     <h3
-      className={`font-title text-base font-semibold text-[#F4EFE8] tracking-[-0.1px] ${className}`}
+      className={`font-title text-base font-semibold text-[#111827] tracking-[-0.1px] ${className}`}
       {...props}
     >
       {children}
@@ -70,7 +70,7 @@ export function CardDescription({
   ...props
 }: React.HTMLAttributes<HTMLParagraphElement>) {
   return (
-    <p className={`text-xs text-[#A7A19A] ${className}`} {...props}>
+    <p className={`text-xs text-[#475569] ${className}`} {...props}>
       {children}
     </p>
   );
@@ -95,7 +95,7 @@ export function CardFooter({
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={`pt-3 border-t border-[#2B2B2B] flex items-center justify-end gap-2 ${className}`}
+      className={`pt-3 border-t border-[#E2E8F0] flex items-center justify-end gap-2 ${className}`}
       {...props}
     >
       {children}

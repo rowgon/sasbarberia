@@ -183,7 +183,7 @@ export default function AgendaPage() {
           size="sm"
           variant="secondary"
           onClick={() => updateAppointmentStatus(apt.id, 'confirmed')}
-          leftIcon={<Check className="w-3.5 h-3.5 text-[#4E9B78]" />}
+          leftIcon={<Check className="w-3.5 h-3.5 text-[#16A34A]" />}
         >
           {locale === 'es' ? 'Confirmar' : 'Confirm'}
         </Button>
@@ -193,7 +193,7 @@ export default function AgendaPage() {
           size="sm"
           variant="secondary"
           onClick={() => updateAppointmentStatus(apt.id, 'in_progress')}
-          leftIcon={<Play className="w-3.5 h-3.5 text-[#C47B4A]" />}
+          leftIcon={<Play className="w-3.5 h-3.5 text-[#507DE9]" />}
         >
           {locale === 'es' ? 'Iniciar' : 'Start'}
         </Button>
@@ -213,7 +213,7 @@ export default function AgendaPage() {
           <Button
             size="sm"
             variant="secondary"
-            leftIcon={<ShoppingBag className="w-3.5 h-3.5 text-[#C47B4A]" />}
+            leftIcon={<ShoppingBag className="w-3.5 h-3.5 text-[#507DE9]" />}
           >
             {locale === 'es' ? 'Cobrar en POS' : 'Checkout'}
           </Button>
@@ -225,7 +225,7 @@ export default function AgendaPage() {
           variant="ghost"
           aria-label={locale === 'es' ? 'Cancelar cita' : 'Cancel appointment'}
           onClick={() => updateAppointmentStatus(apt.id, 'cancelled')}
-          leftIcon={<XCircle className="w-3.5 h-3.5 text-[#D65F5F]" />}
+          leftIcon={<XCircle className="w-3.5 h-3.5 text-[#DC2626]" />}
         >
           {locale === 'es' ? 'Cancelar' : 'Cancel'}
         </Button>
@@ -240,11 +240,11 @@ export default function AgendaPage() {
       className: 'tabular-nums font-medium',
       render: (row) => (
         <div className="flex flex-col">
-          <span className="inline-flex items-center gap-1.5 text-[#F4EFE8]">
-            <Clock className="w-3.5 h-3.5 text-[#C47B4A]" aria-hidden="true" />
+          <span className="inline-flex items-center gap-1.5 text-[#111827]">
+            <Clock className="w-3.5 h-3.5 text-[#507DE9]" aria-hidden="true" />
             {row.time}
           </span>
-          <span className="text-[11px] text-[#A7A19A] tabular-nums">{row.date}</span>
+          <span className="text-[11px] text-[#475569] tabular-nums">{row.date}</span>
         </div>
       ),
     },
@@ -253,15 +253,15 @@ export default function AgendaPage() {
       header: t('col_customer'),
       render: (row) => (
         <div>
-          <p className="font-medium text-[#F4EFE8]">{row.customerName}</p>
-          {row.notes && <p className="text-xs text-[#A7A19A] truncate max-w-[200px]">{row.notes}</p>}
+          <p className="font-medium text-[#111827]">{row.customerName}</p>
+          {row.notes && <p className="text-xs text-[#475569] truncate max-w-[200px]">{row.notes}</p>}
         </div>
       ),
     },
     {
       key: 'barber',
       header: t('col_barber'),
-      className: 'text-[#A7A19A]',
+      className: 'text-[#475569]',
       render: (row) => row.barberName,
     },
     {
@@ -269,8 +269,8 @@ export default function AgendaPage() {
       header: t('col_service'),
       render: (row) => (
         <div>
-          <p className="text-[#F4EFE8]">{row.serviceName}</p>
-          <p className="text-xs text-[#A7A19A] tabular-nums">{row.durationMin} min</p>
+          <p className="text-[#111827]">{row.serviceName}</p>
+          <p className="text-xs text-[#475569] tabular-nums">{row.durationMin} min</p>
         </div>
       ),
     },
@@ -305,10 +305,10 @@ export default function AgendaPage() {
       {/* Header */}
       <section className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="font-headline text-[26px] leading-[32px] font-bold tracking-[-0.5px] text-[#F4EFE8]">
+          <h1 className="font-headline text-[26px] leading-[32px] font-bold tracking-[-0.5px] text-[#111827]">
             {locale === 'es' ? 'Agenda y Citas' : 'Schedule & Appointments'}
           </h1>
-          <p className="text-sm text-[#A7A19A] mt-1">
+          <p className="text-sm text-[#475569] mt-1">
             {activeBranch.name} ·{' '}
             {locale === 'es'
               ? 'Control de turnos, estados y asignación de barberos'
@@ -320,7 +320,7 @@ export default function AgendaPage() {
           <div
             role="group"
             aria-label={locale === 'es' ? 'Modo de vista' : 'View mode'}
-            className="inline-flex items-center p-1 rounded-[10px] bg-[#252525] border border-[#383838]"
+            className="inline-flex items-center p-1 rounded-[10px] bg-[#FFFFFF] border border-[#E2E8F0]"
           >
             <button
               type="button"
@@ -328,8 +328,8 @@ export default function AgendaPage() {
               className={[
                 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[6px] text-xs font-medium transition-colors cursor-pointer',
                 viewMode === 'list'
-                  ? 'bg-[#303030] text-[#F4EFE8]'
-                  : 'text-[#A7A19A] hover:text-[#F4EFE8]',
+                  ? 'bg-[#F1F5F9] text-[#111827]'
+                  : 'text-[#475569] hover:text-[#111827]',
               ].join(' ')}
             >
               <List className="w-3.5 h-3.5" aria-hidden="true" />
@@ -341,8 +341,8 @@ export default function AgendaPage() {
               className={[
                 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[6px] text-xs font-medium transition-colors cursor-pointer',
                 viewMode === 'barbers'
-                  ? 'bg-[#303030] text-[#F4EFE8]'
-                  : 'text-[#A7A19A] hover:text-[#F4EFE8]',
+                  ? 'bg-[#F1F5F9] text-[#111827]'
+                  : 'text-[#475569] hover:text-[#111827]',
               ].join(' ')}
             >
               <LayoutGrid className="w-3.5 h-3.5" aria-hidden="true" />
@@ -447,8 +447,8 @@ export default function AgendaPage() {
                 className={[
                   'px-3 py-1.5 rounded-[8px] text-xs font-medium border transition-colors cursor-pointer',
                   active
-                    ? 'bg-[#3D2719] text-[#C47B4A] border-[#C47B4A]/50'
-                    : 'bg-[#171717] text-[#A7A19A] border-[#383838] hover:text-[#F4EFE8]',
+                    ? 'bg-[#EEF2FF] text-[#507DE9] border-[#507DE9]/50'
+                    : 'bg-[#F8FAFC] text-[#475569] border-[#E2E8F0] hover:text-[#111827]',
                 ].join(' ')}
               >
                 {locale === 'es' ? pill.es : pill.en}
@@ -476,14 +476,14 @@ export default function AgendaPage() {
             const barberApts = filteredAppointments.filter((a) => a.barberId === barber.id);
             return (
               <Card key={barber.id} className="flex flex-col gap-4">
-                <CardHeader className="pb-3 border-b border-[#2B2B2B]">
+                <CardHeader className="pb-3 border-b border-[#E2E8F0]">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-[#3D2719] border border-[#C47B4A]/50 flex items-center justify-center text-xs font-semibold text-[#C47B4A] shrink-0">
+                    <div className="w-10 h-10 rounded-full bg-[#EEF2FF] border border-[#507DE9]/50 flex items-center justify-center text-xs font-semibold text-[#507DE9] shrink-0">
                       {barber.avatarInitials}
                     </div>
                     <div>
                       <CardTitle>{barber.name}</CardTitle>
-                      <p className="text-xs text-[#A7A19A]">
+                      <p className="text-xs text-[#475569]">
                         {locale === 'es' ? barber.role : barber.roleEn} ·{' '}
                         <span className="tabular-nums">{barberApts.length}</span>{' '}
                         {locale === 'es' ? 'citas' : 'appts'}
@@ -502,17 +502,17 @@ export default function AgendaPage() {
 
                 <CardContent className="flex flex-col gap-3">
                   {barberApts.length === 0 ? (
-                    <p className="text-xs text-[#A7A19A] text-center py-6">
+                    <p className="text-xs text-[#475569] text-center py-6">
                       {locale === 'es' ? 'Sin citas programadas' : 'No scheduled appointments'}
                     </p>
                   ) : (
                     barberApts.map((apt) => (
                       <div
                         key={apt.id}
-                        className="p-3.5 rounded-[10px] bg-[#171717] border border-[#2B2B2B] flex flex-col gap-2.5"
+                        className="p-3.5 rounded-[10px] bg-[#F8FAFC] border border-[#E2E8F0] flex flex-col gap-2.5"
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#C47B4A] tabular-nums">
+                          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#507DE9] tabular-nums">
                             <Clock className="w-3.5 h-3.5" aria-hidden="true" />
                             {apt.time} · {apt.durationMin} min
                           </span>
@@ -521,15 +521,15 @@ export default function AgendaPage() {
                           </Badge>
                         </div>
                         <div>
-                          <p className="text-sm font-medium text-[#F4EFE8]">{apt.customerName}</p>
-                          <p className="text-xs text-[#A7A19A]">
+                          <p className="text-sm font-medium text-[#111827]">{apt.customerName}</p>
+                          <p className="text-xs text-[#475569]">
                             {apt.serviceName} ·{' '}
-                            <span className="text-[#F4EFE8] tabular-nums">
+                            <span className="text-[#111827] tabular-nums">
                               {formatCurrency(apt.price)}
                             </span>
                           </p>
                         </div>
-                        <div className="pt-2 border-t border-[#2B2B2B] flex justify-end">
+                        <div className="pt-2 border-t border-[#E2E8F0] flex justify-end">
                           {renderStatusActions(apt)}
                         </div>
                       </div>
@@ -563,7 +563,7 @@ export default function AgendaPage() {
           {formError && (
             <p
               role="alert"
-              className="text-xs text-[#D65F5F] bg-[#D65F5F]/10 border border-[#D65F5F]/30 rounded-[10px] px-3 py-2"
+              className="text-xs text-[#DC2626] bg-[#DC2626]/10 border border-[#DC2626]/30 rounded-[10px] px-3 py-2"
             >
               {formError}
             </p>
@@ -617,14 +617,14 @@ export default function AgendaPage() {
             />
           </div>
           {selectedService && (
-            <div className="p-3 rounded-[10px] bg-[#171717] border border-[#2B2B2B] flex items-center justify-between text-xs">
-              <span className="text-[#A7A19A]">
+            <div className="p-3 rounded-[10px] bg-[#F8FAFC] border border-[#E2E8F0] flex items-center justify-between text-xs">
+              <span className="text-[#475569]">
                 {locale === 'es' ? 'Duración estimada:' : 'Estimated duration:'}{' '}
-                <strong className="text-[#F4EFE8] tabular-nums">
+                <strong className="text-[#111827] tabular-nums">
                   {selectedService.durationMin} min
                 </strong>
               </span>
-              <span className="text-[#C47B4A] font-semibold tabular-nums">
+              <span className="text-[#507DE9] font-semibold tabular-nums">
                 {formatCurrency(selectedService.price)}
               </span>
             </div>

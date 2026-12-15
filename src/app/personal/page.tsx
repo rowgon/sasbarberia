@@ -195,12 +195,12 @@ export default function PersonalPage() {
       header: isEs ? 'Barbero' : 'Barber',
       render: (row) => (
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-full bg-[#3D2719] border border-[#C47B4A]/40 flex items-center justify-center text-xs font-semibold text-[#C47B4A] shrink-0">
+          <div className="w-9 h-9 rounded-full bg-[#EEF2FF] border border-[#507DE9]/40 flex items-center justify-center text-xs font-semibold text-[#507DE9] shrink-0">
             {row.barber.avatarInitials}
           </div>
           <div>
-            <p className="font-medium text-[#F4EFE8]">{row.barber.name}</p>
-            <p className="text-xs text-[#A7A19A]">
+            <p className="font-medium text-[#111827]">{row.barber.name}</p>
+            <p className="text-xs text-[#475569]">
               {isEs ? row.barber.role : row.barber.roleEn} · {row.branchName}
             </p>
           </div>
@@ -225,7 +225,7 @@ export default function PersonalPage() {
                 ? 'En turno'
                 : 'On shift'}
             </Badge>
-            <span className="text-xs text-[#A7A19A] tabular-nums">
+            <span className="text-xs text-[#475569] tabular-nums">
               {row.attendanceToday.checkIn}
               {row.attendanceToday.checkOut ? ` – ${row.attendanceToday.checkOut}` : ''}
             </span>
@@ -244,7 +244,7 @@ export default function PersonalPage() {
       header: isEs ? 'Venta bruta' : 'Gross sales',
       align: 'right',
       render: (row) => (
-        <span className="tabular-nums text-[#F4EFE8]">{formatCurrency(row.grossRevenue)}</span>
+        <span className="tabular-nums text-[#111827]">{formatCurrency(row.grossRevenue)}</span>
       ),
     },
     {
@@ -252,7 +252,7 @@ export default function PersonalPage() {
       header: isEs ? 'Regla %' : 'Rule %',
       align: 'right',
       render: (row) => (
-        <span className="tabular-nums text-[#A7A19A]">
+        <span className="tabular-nums text-[#475569]">
           {Math.round(row.commissionRate * 100)}%
         </span>
       ),
@@ -262,7 +262,7 @@ export default function PersonalPage() {
       header: isEs ? 'Comisión acumulada' : 'Accumulated',
       align: 'right',
       render: (row) => (
-        <span className="tabular-nums font-semibold text-[#C47B4A]">
+        <span className="tabular-nums font-semibold text-[#507DE9]">
           {formatCurrency(row.commissionAmount)}
         </span>
       ),
@@ -316,30 +316,30 @@ export default function PersonalPage() {
     {
       key: 'barber',
       header: isEs ? 'Barbero' : 'Barber',
-      render: (rec) => <span className="font-medium text-[#F4EFE8]">{rec.barberName}</span>,
+      render: (rec) => <span className="font-medium text-[#111827]">{rec.barberName}</span>,
     },
     {
       key: 'branch',
       header: isEs ? 'Sucursal' : 'Branch',
       render: (rec) => (
-        <span className="text-[#A7A19A]">{branchNameMap[rec.branchId] ?? rec.branchId}</span>
+        <span className="text-[#475569]">{branchNameMap[rec.branchId] ?? rec.branchId}</span>
       ),
     },
     {
       key: 'date',
       header: isEs ? 'Fecha' : 'Date',
-      render: (rec) => <span className="tabular-nums text-[#A7A19A]">{rec.date}</span>,
+      render: (rec) => <span className="tabular-nums text-[#475569]">{rec.date}</span>,
     },
     {
       key: 'checkIn',
       header: isEs ? 'Entrada' : 'Check-in',
-      render: (rec) => <span className="tabular-nums text-[#4E9B78] font-medium">{rec.checkIn}</span>,
+      render: (rec) => <span className="tabular-nums text-[#16A34A] font-medium">{rec.checkIn}</span>,
     },
     {
       key: 'checkOut',
       header: isEs ? 'Salida' : 'Check-out',
       render: (rec) => (
-        <span className="tabular-nums text-[#A7A19A]">{rec.checkOut ?? '—'}</span>
+        <span className="tabular-nums text-[#475569]">{rec.checkOut ?? '—'}</span>
       ),
     },
     {
@@ -394,10 +394,10 @@ export default function PersonalPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="font-headline text-2xl font-bold text-[#F4EFE8] tracking-[-0.4px]">
+          <h1 className="font-headline text-2xl font-bold text-[#111827] tracking-[-0.4px]">
             {isEs ? 'Personal, Asistencia y Comisiones' : 'Staff, Attendance & Commissions'}
           </h1>
-          <p className="text-sm text-[#A7A19A] mt-1">
+          <p className="text-sm text-[#475569] mt-1">
             {isEs
               ? 'Control de turnos, productividad por barbero y liquidación de comisiones'
               : 'Shift control, barber productivity, and commission settlements'}
@@ -428,15 +428,15 @@ export default function PersonalPage() {
       </div>
 
       {settleBanner && (
-        <div className="flex items-center justify-between gap-3 px-4 py-3 rounded-[14px] bg-[#1E2E26] border border-[#4E9B78]/40 text-sm text-[#F4EFE8]">
+        <div className="flex items-center justify-between gap-3 px-4 py-3 rounded-[14px] bg-[#ECFDF5] border border-[#16A34A]/40 text-sm text-[#111827]">
           <div className="flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-[#4E9B78] shrink-0" />
+            <CheckCircle2 className="w-4 h-4 text-[#16A34A] shrink-0" />
             <span>{settleBanner}</span>
           </div>
           <button
             type="button"
             onClick={() => setSettleBanner(null)}
-            className="text-xs text-[#A7A19A] hover:text-[#F4EFE8] cursor-pointer"
+            className="text-xs text-[#475569] hover:text-[#111827] cursor-pointer"
           >
             {t('action_close')}
           </button>
@@ -476,7 +476,7 @@ export default function PersonalPage() {
       </div>
 
       {/* Tabs */}
-      <div className="flex items-center gap-2 border-b border-[#2B2B2B] pb-3 overflow-x-auto">
+      <div className="flex items-center gap-2 border-b border-[#E2E8F0] pb-3 overflow-x-auto">
         {(
           [
             { key: 'commissions', labelEs: 'Comisiones', labelEn: 'Commissions' },
@@ -493,8 +493,8 @@ export default function PersonalPage() {
               className={[
                 'px-4 py-2 rounded-[10px] text-sm font-medium transition-colors duration-120 cursor-pointer whitespace-nowrap',
                 active
-                  ? 'bg-[#3D2719] text-[#C47B4A] border border-[#C47B4A]/40'
-                  : 'text-[#A7A19A] hover:text-[#F4EFE8] hover:bg-[#252525]',
+                  ? 'bg-[#EEF2FF] text-[#507DE9] border border-[#507DE9]/40'
+                  : 'text-[#475569] hover:text-[#111827] hover:bg-[#FFFFFF]',
               ].join(' ')}
             >
               {isEs ? tab.labelEs : tab.labelEn}
@@ -536,7 +536,7 @@ export default function PersonalPage() {
               <Card key={barber.id}>
                 <CardHeader>
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-[#3D2719] border border-[#C47B4A]/40 flex items-center justify-center text-sm font-semibold text-[#C47B4A]">
+                    <div className="w-10 h-10 rounded-full bg-[#EEF2FF] border border-[#507DE9]/40 flex items-center justify-center text-sm font-semibold text-[#507DE9]">
                       {barber.avatarInitials}
                     </div>
                     <div>
@@ -553,23 +553,23 @@ export default function PersonalPage() {
                 </CardHeader>
 
                 <CardContent className="mt-4 space-y-3">
-                  <div className="grid grid-cols-2 gap-3 p-3 rounded-[10px] bg-[#171717] border border-[#2B2B2B] text-xs">
+                  <div className="grid grid-cols-2 gap-3 p-3 rounded-[10px] bg-[#F8FAFC] border border-[#E2E8F0] text-xs">
                     <div>
-                      <p className="text-[#A7A19A]">{isEs ? 'Días laborales' : 'Work days'}</p>
-                      <p className="font-medium text-[#F4EFE8] mt-0.5">
+                      <p className="text-[#475569]">{isEs ? 'Días laborales' : 'Work days'}</p>
+                      <p className="font-medium text-[#111827] mt-0.5">
                         {isEs ? shift.days : shift.daysEn}
                       </p>
                     </div>
                     <div>
-                      <p className="text-[#A7A19A]">{isEs ? 'Descanso' : 'Day off'}</p>
-                      <p className="font-medium text-[#F4EFE8] mt-0.5">
+                      <p className="text-[#475569]">{isEs ? 'Descanso' : 'Day off'}</p>
+                      <p className="font-medium text-[#111827] mt-0.5">
                         {isEs ? shift.rest : shift.restEn}
                       </p>
                     </div>
-                    <div className="col-span-2 flex items-center gap-2 pt-1 border-t border-[#2B2B2B]">
-                      <Clock className="w-3.5 h-3.5 text-[#C47B4A]" />
-                      <span className="text-[#A7A19A]">{isEs ? 'Horario:' : 'Shift:'}</span>
-                      <span className="tabular-nums font-medium text-[#F4EFE8]">
+                    <div className="col-span-2 flex items-center gap-2 pt-1 border-t border-[#E2E8F0]">
+                      <Clock className="w-3.5 h-3.5 text-[#507DE9]" />
+                      <span className="text-[#475569]">{isEs ? 'Horario:' : 'Shift:'}</span>
+                      <span className="tabular-nums font-medium text-[#111827]">
                         {shift.hours}
                       </span>
                     </div>
@@ -638,38 +638,38 @@ export default function PersonalPage() {
         {selectedRow && (
           <div className="space-y-5">
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <div className="p-3 rounded-[10px] bg-[#171717] border border-[#2B2B2B]">
-                <p className="text-xs text-[#A7A19A]">{isEs ? 'Servicios' : 'Services'}</p>
-                <p className="text-lg font-bold text-[#F4EFE8] tabular-nums mt-0.5">
+              <div className="p-3 rounded-[10px] bg-[#F8FAFC] border border-[#E2E8F0]">
+                <p className="text-xs text-[#475569]">{isEs ? 'Servicios' : 'Services'}</p>
+                <p className="text-lg font-bold text-[#111827] tabular-nums mt-0.5">
                   {selectedRow.servicesCount}
                 </p>
               </div>
-              <div className="p-3 rounded-[10px] bg-[#171717] border border-[#2B2B2B]">
-                <p className="text-xs text-[#A7A19A]">{isEs ? 'Venta bruta' : 'Gross sales'}</p>
-                <p className="text-lg font-bold text-[#F4EFE8] tabular-nums mt-0.5">
+              <div className="p-3 rounded-[10px] bg-[#F8FAFC] border border-[#E2E8F0]">
+                <p className="text-xs text-[#475569]">{isEs ? 'Venta bruta' : 'Gross sales'}</p>
+                <p className="text-lg font-bold text-[#111827] tabular-nums mt-0.5">
                   {formatCurrency(selectedRow.grossRevenue)}
                 </p>
               </div>
-              <div className="p-3 rounded-[10px] bg-[#171717] border border-[#2B2B2B]">
-                <p className="text-xs text-[#A7A19A]">{isEs ? 'Tasa' : 'Rate'}</p>
-                <p className="text-lg font-bold text-[#F4EFE8] tabular-nums mt-0.5">
+              <div className="p-3 rounded-[10px] bg-[#F8FAFC] border border-[#E2E8F0]">
+                <p className="text-xs text-[#475569]">{isEs ? 'Tasa' : 'Rate'}</p>
+                <p className="text-lg font-bold text-[#111827] tabular-nums mt-0.5">
                   {Math.round(selectedRow.commissionRate * 100)}%
                 </p>
               </div>
-              <div className="p-3 rounded-[10px] bg-[#3D2719]/50 border border-[#C47B4A]/40">
-                <p className="text-xs text-[#C47B4A]">{isEs ? 'A pagar' : 'Payout'}</p>
-                <p className="text-lg font-bold text-[#F4EFE8] tabular-nums mt-0.5">
+              <div className="p-3 rounded-[10px] bg-[#EEF2FF]/50 border border-[#507DE9]/40">
+                <p className="text-xs text-[#507DE9]">{isEs ? 'A pagar' : 'Payout'}</p>
+                <p className="text-lg font-bold text-[#111827] tabular-nums mt-0.5">
                   {formatCurrency(selectedRow.commissionAmount)}
                 </p>
               </div>
             </div>
 
             <div>
-              <h4 className="text-xs font-semibold uppercase tracking-wider text-[#A7A19A] mb-2">
+              <h4 className="text-xs font-semibold uppercase tracking-wider text-[#475569] mb-2">
                 {isEs ? 'Ventas registradas hoy' : 'Sales recorded today'}
               </h4>
               {selectedBarberSales.length === 0 ? (
-                <p className="text-xs text-[#A7A19A] py-3 px-3 rounded-[10px] bg-[#171717] border border-[#2B2B2B]">
+                <p className="text-xs text-[#475569] py-3 px-3 rounded-[10px] bg-[#F8FAFC] border border-[#E2E8F0]">
                   {isEs
                     ? 'Los servicios base provienen del resumen de turno.'
                     : 'Base services are aggregated from shift summary.'}
@@ -679,15 +679,15 @@ export default function PersonalPage() {
                   {selectedBarberSales.map((sale) => (
                     <div
                       key={sale.id}
-                      className="flex items-center justify-between p-3 rounded-[10px] bg-[#171717] border border-[#2B2B2B] text-sm"
+                      className="flex items-center justify-between p-3 rounded-[10px] bg-[#F8FAFC] border border-[#E2E8F0] text-sm"
                     >
                       <div>
-                        <p className="font-medium text-[#F4EFE8]">{sale.customerName}</p>
-                        <p className="text-xs text-[#A7A19A]">
+                        <p className="font-medium text-[#111827]">{sale.customerName}</p>
+                        <p className="text-xs text-[#475569]">
                           {sale.items.map((i) => i.name).join(', ')}
                         </p>
                       </div>
-                      <span className="tabular-nums font-semibold text-[#F4EFE8]">
+                      <span className="tabular-nums font-semibold text-[#111827]">
                         {formatCurrency(sale.total)}
                       </span>
                     </div>
@@ -697,11 +697,11 @@ export default function PersonalPage() {
             </div>
 
             <div>
-              <h4 className="text-xs font-semibold uppercase tracking-wider text-[#A7A19A] mb-2">
+              <h4 className="text-xs font-semibold uppercase tracking-wider text-[#475569] mb-2">
                 {isEs ? 'Citas asignadas hoy' : 'Assigned appointments today'}
               </h4>
               {selectedBarberAppointments.length === 0 ? (
-                <p className="text-xs text-[#A7A19A]">
+                <p className="text-xs text-[#475569]">
                   {isEs ? 'Sin citas asignadas.' : 'No assigned appointments.'}
                 </p>
               ) : (
@@ -709,18 +709,18 @@ export default function PersonalPage() {
                   {selectedBarberAppointments.map((apt) => (
                     <div
                       key={apt.id}
-                      className="flex items-center justify-between p-3 rounded-[10px] bg-[#171717] border border-[#2B2B2B] text-sm"
+                      className="flex items-center justify-between p-3 rounded-[10px] bg-[#F8FAFC] border border-[#E2E8F0] text-sm"
                     >
                       <div className="flex items-center gap-3">
-                        <span className="tabular-nums text-xs font-medium text-[#C47B4A]">
+                        <span className="tabular-nums text-xs font-medium text-[#507DE9]">
                           {apt.time}
                         </span>
                         <div>
-                          <p className="text-[#F4EFE8] font-medium">{apt.serviceName}</p>
-                          <p className="text-xs text-[#A7A19A]">{apt.customerName}</p>
+                          <p className="text-[#111827] font-medium">{apt.serviceName}</p>
+                          <p className="text-xs text-[#475569]">{apt.customerName}</p>
                         </div>
                       </div>
-                      <span className="tabular-nums text-[#F4EFE8]">
+                      <span className="tabular-nums text-[#111827]">
                         {formatCurrency(apt.price)}
                       </span>
                     </div>

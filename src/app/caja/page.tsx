@@ -171,7 +171,7 @@ export default function CajaPage() {
       key: 'timestamp',
       header: t('col_time'),
       render: (row) => (
-        <span className="text-xs text-[#A7A19A] tabular-nums">
+        <span className="text-xs text-[#475569] tabular-nums">
           {formatDate(row.timestamp, { hour: '2-digit', minute: '2-digit' })}
         </span>
       ),
@@ -185,7 +185,7 @@ export default function CajaPage() {
       key: 'concept',
       header: locale === 'es' ? 'Concepto' : 'Concept',
       render: (row) => (
-        <span className="text-sm text-[#F4EFE8]">
+        <span className="text-sm text-[#111827]">
           {locale === 'es' ? row.concept : row.conceptEn}
         </span>
       ),
@@ -193,7 +193,7 @@ export default function CajaPage() {
     {
       key: 'user',
       header: locale === 'es' ? 'Responsable' : 'User',
-      render: (row) => <span className="text-xs text-[#A7A19A]">{row.user}</span>,
+      render: (row) => <span className="text-xs text-[#475569]">{row.user}</span>,
     },
     {
       key: 'amount',
@@ -207,10 +207,10 @@ export default function CajaPage() {
             className={[
               'font-semibold tabular-nums inline-flex items-center gap-1',
               isZero
-                ? 'text-[#A7A19A]'
+                ? 'text-[#475569]'
                 : isNegative
-                  ? 'text-[#D65F5F]'
-                  : 'text-[#4E9B78]',
+                  ? 'text-[#DC2626]'
+                  : 'text-[#16A34A]',
             ].join(' ')}
           >
             {!isZero &&
@@ -241,14 +241,14 @@ export default function CajaPage() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <div className="flex items-center gap-3">
-            <h1 className="font-headline text-2xl font-bold text-[#F4EFE8] tracking-[-0.4px]">
+            <h1 className="font-headline text-2xl font-bold text-[#111827] tracking-[-0.4px]">
               {locale === 'es' ? 'Caja y Cortes' : 'Cash Register & Shifts'}
             </h1>
             <Badge variant={cashRegister.isOpen ? 'success' : 'danger'} dot>
               {cashRegister.isOpen ? t('cash_status_open') : t('cash_status_closed')}
             </Badge>
           </div>
-          <p className="text-sm text-[#A7A19A] mt-0.5">
+          <p className="text-sm text-[#475569] mt-0.5">
             {locale === 'es'
               ? `Control de efectivo, movimientos y arqueo de turno · ${activeBranch.name}`
               : `Cash drawer control, movements & shift reconciliation · ${activeBranch.name}`}
@@ -323,7 +323,7 @@ export default function CajaPage() {
         {/* Movements Table (8 cols) */}
         <div className="lg:col-span-8 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <h2 className="font-title text-base font-semibold text-[#F4EFE8]">
+            <h2 className="font-title text-base font-semibold text-[#111827]">
               {locale === 'es' ? 'Movimientos de caja' : 'Cash movements'}
             </h2>
             <div className="flex flex-wrap gap-1.5">
@@ -337,8 +337,8 @@ export default function CajaPage() {
                     className={[
                       'px-3 py-1.5 rounded-[10px] text-xs font-medium transition-colors cursor-pointer',
                       active
-                        ? 'bg-[#C47B4A] text-[#171717]'
-                        : 'bg-[#252525] text-[#A7A19A] border border-[#383838] hover:text-[#F4EFE8]',
+                        ? 'bg-[#507DE9] text-white'
+                        : 'bg-[#FFFFFF] text-[#475569] border border-[#E2E8F0] hover:text-[#111827]',
                     ].join(' ')}
                   >
                     {tab.label}
@@ -359,52 +359,52 @@ export default function CajaPage() {
         {/* Shift Reconciliation Summary (4 cols) */}
         <div className="lg:col-span-4">
           <Card padding="md" className="space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-[#2B2B2B]">
+            <div className="flex items-center justify-between pb-3 border-b border-[#E2E8F0]">
               <div className="flex items-center gap-2">
-                <Calculator className="w-5 h-5 text-[#C47B4A]" />
-                <h2 className="font-title text-base font-semibold text-[#F4EFE8]">
+                <Calculator className="w-5 h-5 text-[#507DE9]" />
+                <h2 className="font-title text-base font-semibold text-[#111827]">
                   {locale === 'es' ? 'Arqueo y corte de turno' : 'Shift reconciliation'}
                 </h2>
               </div>
             </div>
 
             <div className="space-y-2.5 text-sm">
-              <div className="flex justify-between text-[#A7A19A]">
+              <div className="flex justify-between text-[#475569]">
                 <span>{t('cash_opening')}</span>
-                <span className="tabular-nums text-[#F4EFE8]">
+                <span className="tabular-nums text-[#111827]">
                   {formatCurrency(cashRegister.openingBalance)}
                 </span>
               </div>
-              <div className="flex justify-between text-[#A7A19A]">
+              <div className="flex justify-between text-[#475569]">
                 <span>{locale === 'es' ? '+ Ventas en efectivo' : '+ Cash sales'}</span>
-                <span className="tabular-nums text-[#4E9B78]">
+                <span className="tabular-nums text-[#16A34A]">
                   +{formatCurrency(totalsSummary.cashSales)}
                 </span>
               </div>
-              <div className="flex justify-between text-[#A7A19A]">
+              <div className="flex justify-between text-[#475569]">
                 <span>{locale === 'es' ? '+ Otros ingresos' : '+ Deposits'}</span>
-                <span className="tabular-nums text-[#4E9B78]">
+                <span className="tabular-nums text-[#16A34A]">
                   +{formatCurrency(totalsSummary.deposits)}
                 </span>
               </div>
-              <div className="flex justify-between text-[#A7A19A]">
+              <div className="flex justify-between text-[#475569]">
                 <span>{locale === 'es' ? '- Retiros / Egresos' : '- Withdrawals'}</span>
-                <span className="tabular-nums text-[#D65F5F]">
+                <span className="tabular-nums text-[#DC2626]">
                   -{formatCurrency(totalsSummary.withdrawals)}
                 </span>
               </div>
 
-              <div className="pt-2.5 border-t border-[#2B2B2B] flex justify-between font-semibold">
-                <span className="text-[#F4EFE8]">
+              <div className="pt-2.5 border-t border-[#E2E8F0] flex justify-between font-semibold">
+                <span className="text-[#111827]">
                   {locale === 'es' ? 'Efectivo esperado' : 'Expected cash'}
                 </span>
-                <span className="tabular-nums text-[#C47B4A]">
+                <span className="tabular-nums text-[#507DE9]">
                   {formatCurrency(totalsSummary.expectedCash)}
                 </span>
               </div>
             </div>
 
-            <div className="pt-2 border-t border-[#2B2B2B] space-y-3">
+            <div className="pt-2 border-t border-[#E2E8F0] space-y-3">
               <Input
                 type="number"
                 min={0}
@@ -414,18 +414,18 @@ export default function CajaPage() {
                 className="tabular-nums"
               />
 
-              <div className="p-3 rounded-[10px] bg-[#171717] border border-[#383838] flex items-center justify-between">
-                <span className="text-xs text-[#A7A19A]">
+              <div className="p-3 rounded-[10px] bg-[#F8FAFC] border border-[#E2E8F0] flex items-center justify-between">
+                <span className="text-xs text-[#475569]">
                   {locale === 'es' ? 'Diferencia' : 'Discrepancy'}
                 </span>
                 <span
                   className={[
                     'text-sm font-bold tabular-nums',
                     difference === 0
-                      ? 'text-[#4E9B78]'
+                      ? 'text-[#16A34A]'
                       : difference > 0
-                        ? 'text-[#D9A441]'
-                        : 'text-[#D65F5F]',
+                        ? 'text-[#D97706]'
+                        : 'text-[#DC2626]',
                   ].join(' ')}
                 >
                   {difference > 0 ? '+' : ''}
@@ -434,17 +434,17 @@ export default function CajaPage() {
               </div>
             </div>
 
-            <div className="pt-2 border-t border-[#2B2B2B] space-y-2 text-xs">
-              <div className="flex justify-between text-[#A7A19A]">
+            <div className="pt-2 border-t border-[#E2E8F0] space-y-2 text-xs">
+              <div className="flex justify-between text-[#475569]">
                 <span>{locale === 'es' ? 'Total ventas del turno' : 'Total shift sales'}</span>
-                <span className="font-semibold text-[#F4EFE8] tabular-nums">
+                <span className="font-semibold text-[#111827] tabular-nums">
                   {formatCurrency(totalsSummary.totalShiftSales)}
                 </span>
               </div>
             </div>
 
             {reconcileMessage && (
-              <div className="p-3 rounded-[10px] bg-[#171717] border border-[#4E9B78]/40 flex items-center gap-2 text-xs text-[#4E9B78]">
+              <div className="p-3 rounded-[10px] bg-[#F8FAFC] border border-[#16A34A]/40 flex items-center gap-2 text-xs text-[#16A34A]">
                 <CheckCircle2 className="w-4 h-4 shrink-0" />
                 <span>{reconcileMessage}</span>
               </div>
@@ -502,8 +502,8 @@ export default function CajaPage() {
               className={[
                 'h-10 rounded-[10px] text-xs font-medium border flex items-center justify-center gap-2 cursor-pointer',
                 movKind === 'deposit'
-                  ? 'bg-[#3D2719] text-[#C47B4A] border-[#C47B4A]'
-                  : 'bg-[#171717] text-[#A7A19A] border-[#383838]',
+                  ? 'bg-[#EEF2FF] text-[#507DE9] border-[#507DE9]'
+                  : 'bg-[#F8FAFC] text-[#475569] border-[#E2E8F0]',
               ].join(' ')}
             >
               <ArrowDownLeft className="w-4 h-4" />
@@ -515,8 +515,8 @@ export default function CajaPage() {
               className={[
                 'h-10 rounded-[10px] text-xs font-medium border flex items-center justify-center gap-2 cursor-pointer',
                 movKind === 'withdrawal'
-                  ? 'bg-[#3A1E1E] text-[#D65F5F] border-[#D65F5F]'
-                  : 'bg-[#171717] text-[#A7A19A] border-[#383838]',
+                  ? 'bg-[#FEF2F2] text-[#DC2626] border-[#DC2626]'
+                  : 'bg-[#F8FAFC] text-[#475569] border-[#E2E8F0]',
               ].join(' ')}
             >
               <ArrowUpRight className="w-4 h-4" />

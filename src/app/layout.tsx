@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter, Manrope } from 'next/font/google';
+import { JetBrains_Mono, Raleway, Teko } from 'next/font/google';
 import './globals.css';
 import { LocaleProvider } from '@/i18n/LocaleContext';
 import { BarberOSProvider } from '@/context/BarberOSContext';
@@ -8,22 +8,28 @@ import { AppShell } from '@/components/layout/AppShell';
 import { ClientShell } from '@/components/auth/ClientShell';
 import { ToastProvider, ToastContainer } from '@/components/ui';
 
-const manrope = Manrope({
-  variable: '--font-manrope',
+const teko = Teko({
+  variable: '--font-teko',
   subsets: ['latin'],
   weight: ['500', '600', '700'],
 });
 
-const inter = Inter({
-  variable: '--font-inter',
+const raleway = Raleway({
+  variable: '--font-raleway',
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  variable: '--font-mono',
   subsets: ['latin'],
   weight: ['400', '500', '600'],
 });
 
 export const metadata: Metadata = {
-  title: 'BarberOS — Gestión Integral de Barbería',
+  title: 'Barber Shop — Gestión Integral Multi-Sucursal',
   description:
-    'Sistema operativo empresarial para barberías modernas: agenda, punto de venta, caja, inventario y personal.',
+    'Plataforma operativa para Barber Shop México: agenda, reservas en línea, punto de venta, caja, inventario y control de personal con GPS.',
   manifest: '/manifest.json',
   icons: {
     icon: '/icon.svg',
@@ -32,7 +38,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#C47B4A',
+  themeColor: '#507DE9',
 };
 
 export default function RootLayout({
@@ -41,11 +47,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es" suppressHydrationWarning className={`${manrope.variable} ${inter.variable} dark`}>
-      <body
-        suppressHydrationWarning
-        className="min-h-screen bg-[#171717] text-[#F4EFE8] font-body antialiased selection:bg-[#C47B4A] selection:text-[#171717]"
-      >
+    <html lang="es" className={`${teko.variable} ${raleway.variable} ${jetbrainsMono.variable}`}>
+      <body className="min-h-screen bg-[#F8FAFC] text-[#111827] font-body antialiased selection:bg-[#507DE9] selection:text-white">
         <LocaleProvider>
           <AuthProvider>
             <ToastProvider>

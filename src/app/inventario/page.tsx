@@ -323,7 +323,7 @@ export default function InventarioPage() {
       key: 'sku',
       header: 'SKU',
       render: (row) => (
-        <span className="text-xs font-mono text-[#A7A19A] tabular-nums">{row.sku}</span>
+        <span className="text-xs font-mono text-[#475569] tabular-nums">{row.sku}</span>
       ),
     },
     {
@@ -331,10 +331,10 @@ export default function InventarioPage() {
       header: locale === 'es' ? 'Producto' : 'Product',
       render: (row) => (
         <div>
-          <p className="font-medium text-[#F4EFE8]">
+          <p className="font-medium text-[#111827]">
             {locale === 'es' ? row.name : row.nameEn}
           </p>
-          <p className="text-xs text-[#A7A19A]">
+          <p className="text-xs text-[#475569]">
             {getCategoryLabel(row.category)} ·{' '}
             {branches.find((b) => b.id === row.branchId)?.name ?? row.branchId}
           </p>
@@ -347,8 +347,8 @@ export default function InventarioPage() {
       align: 'right',
       render: (row) => (
         <div className="text-right tabular-nums">
-          <p className="font-semibold text-[#F4EFE8]">{formatCurrency(row.price)}</p>
-          <p className="text-xs text-[#A7A19A]">
+          <p className="font-semibold text-[#111827]">{formatCurrency(row.price)}</p>
+          <p className="text-xs text-[#475569]">
             {locale === 'es' ? 'Costo:' : 'Cost:'} {formatCurrency(row.cost)}
           </p>
         </div>
@@ -362,20 +362,20 @@ export default function InventarioPage() {
         const pct = Math.min(100, Math.round((row.stock / cap) * 100));
         const barColor =
           row.stock <= 0
-            ? 'bg-[#D65F5F]'
+            ? 'bg-[#DC2626]'
             : row.stock <= row.minStock
-              ? 'bg-[#D9A441]'
-              : 'bg-[#4E9B78]';
+              ? 'bg-[#D97706]'
+              : 'bg-[#16A34A]';
 
         return (
           <div className="min-w-[140px] space-y-1.5">
             <div className="flex items-center justify-between text-xs tabular-nums">
-              <span className="font-semibold text-[#F4EFE8]">{row.stock}</span>
-              <span className="text-[#A7A19A]">
+              <span className="font-semibold text-[#111827]">{row.stock}</span>
+              <span className="text-[#475569]">
                 {locale === 'es' ? 'Mín:' : 'Min:'} {row.minStock}
               </span>
             </div>
-            <div className="h-1.5 w-full rounded-full bg-[#171717] overflow-hidden">
+            <div className="h-1.5 w-full rounded-full bg-[#F8FAFC] overflow-hidden">
               <div
                 className={`h-full rounded-full transition-all duration-200 ${barColor}`}
                 style={{ width: `${pct}%` }}
@@ -411,17 +411,17 @@ export default function InventarioPage() {
     {
       key: 'date',
       header: locale === 'es' ? 'Fecha' : 'Date',
-      render: (row) => <span className="text-xs text-[#A7A19A] tabular-nums">{row.date}</span>,
+      render: (row) => <span className="text-xs text-[#475569] tabular-nums">{row.date}</span>,
     },
     {
       key: 'product',
       header: locale === 'es' ? 'Producto' : 'Product',
       render: (row) => (
         <div>
-          <p className="text-sm font-medium text-[#F4EFE8]">
+          <p className="text-sm font-medium text-[#111827]">
             {locale === 'es' ? row.productName : row.productNameEn}
           </p>
-          <p className="text-xs text-[#A7A19A] tabular-nums">{row.sku}</p>
+          <p className="text-xs text-[#475569] tabular-nums">{row.sku}</p>
         </div>
       ),
     },
@@ -429,7 +429,7 @@ export default function InventarioPage() {
       key: 'reason',
       header: locale === 'es' ? 'Motivo' : 'Reason',
       render: (row) => (
-        <span className="text-xs text-[#F4EFE8]">
+        <span className="text-xs text-[#111827]">
           {locale === 'es' ? row.reason : row.reasonEn}
         </span>
       ),
@@ -437,7 +437,7 @@ export default function InventarioPage() {
     {
       key: 'user',
       header: locale === 'es' ? 'Usuario' : 'User',
-      render: (row) => <span className="text-xs text-[#A7A19A]">{row.user}</span>,
+      render: (row) => <span className="text-xs text-[#475569]">{row.user}</span>,
     },
     {
       key: 'delta',
@@ -447,7 +447,7 @@ export default function InventarioPage() {
         <span
           className={[
             'font-semibold tabular-nums',
-            row.delta >= 0 ? 'text-[#4E9B78]' : 'text-[#D65F5F]',
+            row.delta >= 0 ? 'text-[#16A34A]' : 'text-[#DC2626]',
           ].join(' ')}
         >
           {row.delta > 0 ? `+${row.delta}` : row.delta}
@@ -467,10 +467,10 @@ export default function InventarioPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="font-headline text-2xl font-bold text-[#F4EFE8] tracking-[-0.4px]">
+          <h1 className="font-headline text-2xl font-bold text-[#111827] tracking-[-0.4px]">
             {locale === 'es' ? 'Inventario y Productos' : 'Inventory & Products'}
           </h1>
-          <p className="text-sm text-[#A7A19A] mt-0.5">
+          <p className="text-sm text-[#475569] mt-0.5">
             {locale === 'es'
               ? `Control de existencias, alertas de reposición y proveedores · ${activeBranch.name}`
               : `Stock levels, reorder alerts & suppliers · ${activeBranch.name}`}
@@ -530,7 +530,7 @@ export default function InventarioPage() {
       </div>
 
       {/* Tabs */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#2B2B2B] pb-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2E8F0] pb-3">
         <div className="flex flex-wrap gap-2" role="tablist">
           {tabs.map((tab) => {
             const active = activeTab === tab.id;
@@ -544,8 +544,8 @@ export default function InventarioPage() {
                 className={[
                   'px-4 py-2 rounded-[10px] text-sm font-medium transition-colors cursor-pointer',
                   active
-                    ? 'bg-[#C47B4A] text-[#171717]'
-                    : 'bg-[#252525] text-[#A7A19A] border border-[#383838] hover:text-[#F4EFE8]',
+                    ? 'bg-[#507DE9] text-white'
+                    : 'bg-[#FFFFFF] text-[#475569] border border-[#E2E8F0] hover:text-[#111827]',
                 ].join(' ')}
               >
                 {tab.label}
@@ -562,8 +562,8 @@ export default function InventarioPage() {
               className={[
                 'px-3 py-1.5 rounded-[10px] text-xs font-medium cursor-pointer',
                 branchScope === 'all'
-                  ? 'bg-[#3D2719] text-[#C47B4A] border border-[#C47B4A]'
-                  : 'bg-[#252525] text-[#A7A19A] border border-[#383838]',
+                  ? 'bg-[#EEF2FF] text-[#507DE9] border border-[#507DE9]'
+                  : 'bg-[#FFFFFF] text-[#475569] border border-[#E2E8F0]',
               ].join(' ')}
             >
               {locale === 'es' ? 'Todas' : 'All branches'}
@@ -574,8 +574,8 @@ export default function InventarioPage() {
               className={[
                 'px-3 py-1.5 rounded-[10px] text-xs font-medium cursor-pointer',
                 branchScope === 'branch'
-                  ? 'bg-[#3D2719] text-[#C47B4A] border border-[#C47B4A]'
-                  : 'bg-[#252525] text-[#A7A19A] border border-[#383838]',
+                  ? 'bg-[#EEF2FF] text-[#507DE9] border border-[#507DE9]'
+                  : 'bg-[#FFFFFF] text-[#475569] border border-[#E2E8F0]',
               ].join(' ')}
             >
               {activeBranch.name}
@@ -639,14 +639,14 @@ export default function InventarioPage() {
               <Card key={sup.id} padding="md" className="space-y-4">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-[10px] bg-[#3D2719] border border-[#C47B4A]/40 flex items-center justify-center text-[#C47B4A] shrink-0">
+                    <div className="w-10 h-10 rounded-[10px] bg-[#EEF2FF] border border-[#507DE9]/40 flex items-center justify-center text-[#507DE9] shrink-0">
                       <Truck className="w-5 h-5" />
                     </div>
                     <div>
-                      <h3 className="font-title text-base font-semibold text-[#F4EFE8]">
+                      <h3 className="font-title text-base font-semibold text-[#111827]">
                         {sup.name}
                       </h3>
-                      <p className="text-xs text-[#A7A19A]">
+                      <p className="text-xs text-[#475569]">
                         {locale === 'es' ? sup.category : sup.categoryEn}
                       </p>
                     </div>
@@ -656,22 +656,22 @@ export default function InventarioPage() {
                   </Badge>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3 text-xs bg-[#171717] border border-[#2B2B2B] rounded-[10px] p-3">
+                <div className="grid grid-cols-2 gap-3 text-xs bg-[#F8FAFC] border border-[#E2E8F0] rounded-[10px] p-3">
                   <div>
-                    <p className="text-[#A7A19A]">{locale === 'es' ? 'Contacto' : 'Contact'}</p>
-                    <p className="text-[#F4EFE8] font-medium mt-0.5">{sup.contact}</p>
+                    <p className="text-[#475569]">{locale === 'es' ? 'Contacto' : 'Contact'}</p>
+                    <p className="text-[#111827] font-medium mt-0.5">{sup.contact}</p>
                   </div>
                   <div>
-                    <p className="text-[#A7A19A]">{locale === 'es' ? 'Teléfono' : 'Phone'}</p>
-                    <p className="text-[#F4EFE8] font-medium mt-0.5 tabular-nums flex items-center gap-1">
-                      <Phone className="w-3 h-3 text-[#C47B4A]" />
+                    <p className="text-[#475569]">{locale === 'es' ? 'Teléfono' : 'Phone'}</p>
+                    <p className="text-[#111827] font-medium mt-0.5 tabular-nums flex items-center gap-1">
+                      <Phone className="w-3 h-3 text-[#507DE9]" />
                       {sup.phone}
                     </p>
                   </div>
                 </div>
 
                 <div className="flex items-center justify-between pt-1">
-                  <span className="text-xs text-[#A7A19A] tabular-nums">
+                  <span className="text-xs text-[#475569] tabular-nums">
                     {locale === 'es' ? 'Último pedido:' : 'Last order:'} {sup.lastOrder}
                   </span>
                   <Button
@@ -679,7 +679,7 @@ export default function InventarioPage() {
                     size="sm"
                     leftIcon={
                       ordered ? (
-                        <CheckCircle2 className="w-3.5 h-3.5 text-[#4E9B78]" />
+                        <CheckCircle2 className="w-3.5 h-3.5 text-[#16A34A]" />
                       ) : (
                         <Package className="w-3.5 h-3.5" />
                       )
@@ -725,11 +725,11 @@ export default function InventarioPage() {
       >
         {adjustTarget && (
           <form id="adjust-stock-form" onSubmit={handleAdjustSubmit} className="space-y-4">
-            <div className="p-3 rounded-[10px] bg-[#171717] border border-[#383838] flex items-center justify-between text-sm">
-              <span className="text-[#A7A19A]">
+            <div className="p-3 rounded-[10px] bg-[#F8FAFC] border border-[#E2E8F0] flex items-center justify-between text-sm">
+              <span className="text-[#475569]">
                 {locale === 'es' ? 'Stock actual' : 'Current stock'}
               </span>
-              <span className="font-bold text-[#F4EFE8] tabular-nums">
+              <span className="font-bold text-[#111827] tabular-nums">
                 {adjustTarget.stock} {locale === 'es' ? 'uds.' : 'units'}
               </span>
             </div>
@@ -741,8 +741,8 @@ export default function InventarioPage() {
                 className={[
                   'h-10 rounded-[10px] text-xs font-medium border cursor-pointer',
                   adjustMode === 'in'
-                    ? 'bg-[#3D2719] text-[#C47B4A] border-[#C47B4A]'
-                    : 'bg-[#171717] text-[#A7A19A] border-[#383838]',
+                    ? 'bg-[#EEF2FF] text-[#507DE9] border-[#507DE9]'
+                    : 'bg-[#F8FAFC] text-[#475569] border-[#E2E8F0]',
                 ].join(' ')}
               >
                 {locale === 'es' ? '+ Entrada' : '+ Stock In'}
@@ -753,8 +753,8 @@ export default function InventarioPage() {
                 className={[
                   'h-10 rounded-[10px] text-xs font-medium border cursor-pointer',
                   adjustMode === 'out'
-                    ? 'bg-[#3A1E1E] text-[#D65F5F] border-[#D65F5F]'
-                    : 'bg-[#171717] text-[#A7A19A] border-[#383838]',
+                    ? 'bg-[#FEF2F2] text-[#DC2626] border-[#DC2626]'
+                    : 'bg-[#F8FAFC] text-[#475569] border-[#E2E8F0]',
                 ].join(' ')}
               >
                 {locale === 'es' ? '- Salida' : '- Stock Out'}

@@ -27,17 +27,17 @@ export function DataTable<T>({
 }: DataTableProps<T>) {
   return (
     <div
-      className={`w-full overflow-x-auto bg-[#252525] border border-[#383838] rounded-[14px] ${className}`}
+      className={`w-full overflow-x-auto bg-[#FFFFFF] border border-[#E2E8F0] rounded-[14px] ${className}`}
     >
       <table className="w-full text-left border-collapse">
         <thead>
-          <tr className="border-b border-[#383838]">
+          <tr className="border-b border-[#E2E8F0]">
             {columns.map((col) => (
               <th
                 key={col.key}
                 scope="col"
                 className={[
-                  'py-3 px-4 text-xs font-medium text-[#A7A19A] tracking-[0.2px] whitespace-nowrap',
+                  'py-3 px-4 text-xs font-medium text-[#475569] tracking-[0.2px] whitespace-nowrap',
                   col.align === 'right' && 'text-right',
                   col.align === 'center' && 'text-center',
                   col.className,
@@ -50,12 +50,12 @@ export function DataTable<T>({
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-[#2B2B2B]">
+        <tbody className="divide-y divide-[#E2E8F0]">
           {data.length === 0 ? (
             <tr>
               <td
                 colSpan={columns.length}
-                className="py-10 px-4 text-center text-sm text-[#A7A19A]"
+                className="py-10 px-4 text-center text-sm text-[#475569]"
               >
                 {emptyMessage}
               </td>
@@ -68,15 +68,15 @@ export function DataTable<T>({
                 className={[
                   'transition-colors duration-120 ease-out',
                   onRowClick
-                    ? 'hover:bg-[#303030] cursor-pointer'
-                    : 'hover:bg-[#303030]/60',
+                    ? 'hover:bg-[#F1F5F9] cursor-pointer'
+                    : 'hover:bg-[#F1F5F9]/60',
                 ].join(' ')}
               >
                 {columns.map((col) => (
                   <td
                     key={col.key}
                     className={[
-                      'py-3 px-4 text-sm text-[#F4EFE8] whitespace-nowrap',
+                      'py-3 px-4 text-sm text-[#111827] whitespace-nowrap',
                       col.align === 'right' && 'text-right',
                       col.align === 'center' && 'text-center',
                       col.className,

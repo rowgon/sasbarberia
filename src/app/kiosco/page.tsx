@@ -166,7 +166,7 @@ export default function KioscoPage() {
   return (
     <div className="max-w-6xl mx-auto space-y-6">
       {/* Kiosk Top Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-[14px] bg-[#252525] border border-[#383838]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-[14px] bg-[#FFFFFF] border border-[#E2E8F0]">
         <div className="flex flex-wrap items-center gap-3">
           <Badge variant="primary" dot>
             <MapPin className="w-3.5 h-3.5" />
@@ -181,8 +181,8 @@ export default function KioscoPage() {
                 className={[
                   'px-2.5 py-1 rounded-[8px] text-xs font-medium transition-colors cursor-pointer',
                   activeBranch.id === b.id
-                    ? 'bg-[#C47B4A] text-[#171717]'
-                    : 'bg-[#171717] text-[#A7A19A] border border-[#383838] hover:text-[#F4EFE8]',
+                    ? 'bg-[#507DE9] text-white'
+                    : 'bg-[#F8FAFC] text-[#475569] border border-[#E2E8F0] hover:text-[#111827]',
                 ].join(' ')}
               >
                 {b.name}
@@ -193,15 +193,15 @@ export default function KioscoPage() {
 
         <div className="flex items-center justify-between sm:justify-end gap-5">
           <div className="text-left sm:text-right">
-            <p className="font-headline text-2xl sm:text-3xl font-bold text-[#F4EFE8] tabular-nums tracking-tight">
+            <p className="font-headline text-2xl sm:text-3xl font-bold text-[#111827] tabular-nums tracking-tight">
               {liveTime}
             </p>
-            <p className="text-xs text-[#A7A19A] capitalize">{liveDate}</p>
+            <p className="text-xs text-[#475569] capitalize">{liveDate}</p>
           </div>
           <Button
             variant="secondary"
             size="sm"
-            leftIcon={<Globe className="w-4 h-4 text-[#C47B4A]" />}
+            leftIcon={<Globe className="w-4 h-4 text-[#507DE9]" />}
             onClick={toggleLocale}
           >
             {locale.toUpperCase()}
@@ -214,14 +214,14 @@ export default function KioscoPage() {
           className={[
             'flex items-center justify-between gap-3 px-4 py-3 rounded-[14px] border text-sm',
             feedback.tone === 'success'
-              ? 'bg-[#1E2E26] border-[#4E9B78]/40 text-[#F4EFE8]'
-              : 'bg-[#2E2719] border-[#D9A441]/40 text-[#F4EFE8]',
+              ? 'bg-[#ECFDF5] border-[#16A34A]/40 text-[#111827]'
+              : 'bg-[#2E2719] border-[#D97706]/40 text-[#111827]',
           ].join(' ')}
         >
           <div className="flex items-center gap-2">
             <CheckCircle2
               className={`w-4 h-4 shrink-0 ${
-                feedback.tone === 'success' ? 'text-[#4E9B78]' : 'text-[#D9A441]'
+                feedback.tone === 'success' ? 'text-[#16A34A]' : 'text-[#D97706]'
               }`}
             />
             <span className="font-medium">{feedback.message}</span>
@@ -229,7 +229,7 @@ export default function KioscoPage() {
           <button
             type="button"
             onClick={() => setFeedback(null)}
-            className="text-xs text-[#A7A19A] hover:text-[#F4EFE8] cursor-pointer"
+            className="text-xs text-[#475569] hover:text-[#111827] cursor-pointer"
           >
             {t('action_close')}
           </button>
@@ -245,14 +245,14 @@ export default function KioscoPage() {
               <CardTitle>
                 {isEs ? 'Kiosco de Asistencia' : 'Attendance Kiosk'}
               </CardTitle>
-              <p className="text-xs text-[#A7A19A] mt-0.5">
+              <p className="text-xs text-[#475569] mt-0.5">
                 {isEs
                   ? 'Ingresa tu PIN de 4 dígitos o escanea tu código QR'
                   : 'Enter your 4-digit PIN or scan your QR code'}
               </p>
             </div>
 
-            <div className="inline-flex rounded-[10px] bg-[#171717] p-1 border border-[#383838]">
+            <div className="inline-flex rounded-[10px] bg-[#F8FAFC] p-1 border border-[#E2E8F0]">
               <button
                 type="button"
                 onClick={() => {
@@ -262,8 +262,8 @@ export default function KioscoPage() {
                 className={[
                   'px-3 py-1.5 rounded-[8px] text-xs font-medium transition-colors cursor-pointer',
                   mode === 'pin'
-                    ? 'bg-[#C47B4A] text-[#171717]'
-                    : 'text-[#A7A19A] hover:text-[#F4EFE8]',
+                    ? 'bg-[#507DE9] text-white'
+                    : 'text-[#475569] hover:text-[#111827]',
                 ].join(' ')}
               >
                 {isEs ? 'PIN 4 dígitos' : '4-Digit PIN'}
@@ -277,8 +277,8 @@ export default function KioscoPage() {
                 className={[
                   'px-3 py-1.5 rounded-[8px] text-xs font-medium transition-colors cursor-pointer inline-flex items-center gap-1.5',
                   mode === 'qr'
-                    ? 'bg-[#C47B4A] text-[#171717]'
-                    : 'text-[#A7A19A] hover:text-[#F4EFE8]',
+                    ? 'bg-[#507DE9] text-white'
+                    : 'text-[#475569] hover:text-[#111827]',
                 ].join(' ')}
               >
                 <QrCode className="w-3.5 h-3.5" />
@@ -292,7 +292,7 @@ export default function KioscoPage() {
               <div className="max-w-sm mx-auto space-y-5">
                 {/* 4-dot PIN display */}
                 <div className="flex flex-col items-center gap-2">
-                  <div className="flex items-center justify-center gap-4 py-3 px-6 rounded-[14px] bg-[#171717] border border-[#383838]">
+                  <div className="flex items-center justify-center gap-4 py-3 px-6 rounded-[14px] bg-[#F8FAFC] border border-[#E2E8F0]">
                     {[0, 1, 2, 3].map((idx) => {
                       const filled = idx < pin.length;
                       return (
@@ -301,15 +301,15 @@ export default function KioscoPage() {
                           className={[
                             'w-4 h-4 rounded-full transition-all duration-120',
                             filled
-                              ? 'bg-[#C47B4A] scale-110'
-                              : 'bg-[#303030] border border-[#383838]',
+                              ? 'bg-[#507DE9] scale-110'
+                              : 'bg-[#F1F5F9] border border-[#E2E8F0]',
                           ].join(' ')}
                         />
                       );
                     })}
                   </div>
                   {pinError && (
-                    <p className="text-xs text-[#D65F5F]">
+                    <p className="text-xs text-[#DC2626]">
                       {isEs
                         ? 'PIN no reconocido. Prueba 1001, 2002 o 3003.'
                         : 'PIN not recognized. Try 1001, 2002, or 3003.'}
@@ -329,7 +329,7 @@ export default function KioscoPage() {
                           setPin(demoPin);
                           setFeedback(null);
                         }}
-                        className="px-2.5 py-1 rounded-[8px] bg-[#171717] border border-[#2B2B2B] hover:border-[#C47B4A]/60 text-[11px] text-[#A7A19A] hover:text-[#F4EFE8] transition-colors cursor-pointer tabular-nums"
+                        className="px-2.5 py-1 rounded-[8px] bg-[#F8FAFC] border border-[#E2E8F0] hover:border-[#507DE9]/60 text-[11px] text-[#475569] hover:text-[#111827] transition-colors cursor-pointer tabular-nums"
                       >
                         {b.name.split(' ')[0]} · {demoPin}
                       </button>
@@ -344,7 +344,7 @@ export default function KioscoPage() {
                       key={digit}
                       type="button"
                       onClick={() => handleDigit(digit)}
-                      className="h-14 rounded-[12px] bg-[#303030] border border-[#383838] hover:border-[#C47B4A] hover:bg-[#383838] active:scale-[0.98] text-xl font-bold text-[#F4EFE8] tabular-nums transition-all cursor-pointer"
+                      className="h-14 rounded-[12px] bg-[#F1F5F9] border border-[#E2E8F0] hover:border-[#507DE9] hover:bg-[#E2E8F0] active:scale-[0.98] text-xl font-bold text-[#111827] tabular-nums transition-all cursor-pointer"
                     >
                       {digit}
                     </button>
@@ -352,14 +352,14 @@ export default function KioscoPage() {
                   <button
                     type="button"
                     onClick={handleClear}
-                    className="h-14 rounded-[12px] bg-[#171717] border border-[#383838] hover:border-[#C47B4A]/60 text-xs font-semibold text-[#A7A19A] hover:text-[#F4EFE8] transition-colors cursor-pointer"
+                    className="h-14 rounded-[12px] bg-[#F8FAFC] border border-[#E2E8F0] hover:border-[#507DE9]/60 text-xs font-semibold text-[#475569] hover:text-[#111827] transition-colors cursor-pointer"
                   >
                     {isEs ? 'Limpiar' : 'Clear'}
                   </button>
                   <button
                     type="button"
                     onClick={() => handleDigit('0')}
-                    className="h-14 rounded-[12px] bg-[#303030] border border-[#383838] hover:border-[#C47B4A] hover:bg-[#383838] active:scale-[0.98] text-xl font-bold text-[#F4EFE8] tabular-nums transition-all cursor-pointer"
+                    className="h-14 rounded-[12px] bg-[#F1F5F9] border border-[#E2E8F0] hover:border-[#507DE9] hover:bg-[#E2E8F0] active:scale-[0.98] text-xl font-bold text-[#111827] tabular-nums transition-all cursor-pointer"
                   >
                     0
                   </button>
@@ -367,7 +367,7 @@ export default function KioscoPage() {
                     type="button"
                     onClick={handleBackspace}
                     aria-label={isEs ? 'Borrar' : 'Backspace'}
-                    className="h-14 rounded-[12px] bg-[#171717] border border-[#383838] hover:border-[#C47B4A]/60 flex items-center justify-center text-[#A7A19A] hover:text-[#F4EFE8] transition-colors cursor-pointer"
+                    className="h-14 rounded-[12px] bg-[#F8FAFC] border border-[#E2E8F0] hover:border-[#507DE9]/60 flex items-center justify-center text-[#475569] hover:text-[#111827] transition-colors cursor-pointer"
                   >
                     <Delete className="w-5 h-5" />
                   </button>
@@ -375,48 +375,48 @@ export default function KioscoPage() {
               </div>
             ) : (
               <div className="flex flex-col items-center gap-5 py-2">
-                <div className="p-5 rounded-[14px] bg-[#F4EFE8] text-[#171717] shadow-lg">
+                <div className="p-5 rounded-[14px] bg-[#111827] text-[#F8FAFC] shadow-lg">
                   <svg
                     width="160"
                     height="160"
                     viewBox="0 0 160 160"
                     aria-label={isEs ? 'Código QR de asistencia' : 'Attendance QR code'}
                   >
-                    <rect width="160" height="160" fill="#F4EFE8" />
+                    <rect width="160" height="160" fill="#111827" />
                     {/* Corner finders */}
-                    <rect x="10" y="10" width="40" height="40" fill="#171717" />
-                    <rect x="16" y="16" width="28" height="28" fill="#F4EFE8" />
-                    <rect x="22" y="22" width="16" height="16" fill="#171717" />
+                    <rect x="10" y="10" width="40" height="40" fill="#F8FAFC" />
+                    <rect x="16" y="16" width="28" height="28" fill="#111827" />
+                    <rect x="22" y="22" width="16" height="16" fill="#F8FAFC" />
 
-                    <rect x="110" y="10" width="40" height="40" fill="#171717" />
-                    <rect x="116" y="16" width="28" height="28" fill="#F4EFE8" />
-                    <rect x="122" y="22" width="16" height="16" fill="#171717" />
+                    <rect x="110" y="10" width="40" height="40" fill="#F8FAFC" />
+                    <rect x="116" y="16" width="28" height="28" fill="#111827" />
+                    <rect x="122" y="22" width="16" height="16" fill="#F8FAFC" />
 
-                    <rect x="10" y="110" width="40" height="40" fill="#171717" />
-                    <rect x="16" y="116" width="28" height="28" fill="#F4EFE8" />
-                    <rect x="22" y="122" width="16" height="16" fill="#171717" />
+                    <rect x="10" y="110" width="40" height="40" fill="#F8FAFC" />
+                    <rect x="16" y="116" width="28" height="28" fill="#111827" />
+                    <rect x="22" y="122" width="16" height="16" fill="#F8FAFC" />
 
                     {/* Deterministic pattern */}
-                    <rect x="64" y="16" width="12" height="12" fill="#171717" />
-                    <rect x="84" y="16" width="12" height="12" fill="#171717" />
-                    <rect x="64" y="36" width="24" height="12" fill="#C47B4A" />
-                    <rect x="16" y="64" width="16" height="12" fill="#171717" />
-                    <rect x="44" y="64" width="28" height="28" fill="#171717" />
-                    <rect x="84" y="64" width="16" height="16" fill="#C47B4A" />
-                    <rect x="112" y="64" width="32" height="12" fill="#171717" />
-                    <rect x="64" y="104" width="20" height="16" fill="#171717" />
-                    <rect x="96" y="96" width="24" height="24" fill="#171717" />
-                    <rect x="64" y="132" width="32" height="12" fill="#171717" />
-                    <rect x="112" y="128" width="28" height="16" fill="#C47B4A" />
+                    <rect x="64" y="16" width="12" height="12" fill="#F8FAFC" />
+                    <rect x="84" y="16" width="12" height="12" fill="#F8FAFC" />
+                    <rect x="64" y="36" width="24" height="12" fill="#507DE9" />
+                    <rect x="16" y="64" width="16" height="12" fill="#F8FAFC" />
+                    <rect x="44" y="64" width="28" height="28" fill="#F8FAFC" />
+                    <rect x="84" y="64" width="16" height="16" fill="#507DE9" />
+                    <rect x="112" y="64" width="32" height="12" fill="#F8FAFC" />
+                    <rect x="64" y="104" width="20" height="16" fill="#F8FAFC" />
+                    <rect x="96" y="96" width="24" height="24" fill="#F8FAFC" />
+                    <rect x="64" y="132" width="32" height="12" fill="#F8FAFC" />
+                    <rect x="112" y="128" width="28" height="16" fill="#507DE9" />
                   </svg>
                 </div>
 
                 <div className="text-center space-y-1">
-                  <p className="text-xs font-medium text-[#C47B4A] flex items-center justify-center gap-1.5">
+                  <p className="text-xs font-medium text-[#507DE9] flex items-center justify-center gap-1.5">
                     <ShieldCheck className="w-4 h-4" />
                     {isEs ? 'Token QR activo para' : 'Active QR token for'} {activeBranch.name}
                   </p>
-                  <p className="text-xs text-[#A7A19A]">
+                  <p className="text-xs text-[#475569]">
                     {isEs
                       ? 'Selecciona un barbero para simular lectura de gafete QR:'
                       : 'Select a barber to simulate QR badge scan:'}
@@ -432,8 +432,8 @@ export default function KioscoPage() {
                       className={[
                         'px-3 py-1.5 rounded-[10px] text-xs font-medium border transition-colors cursor-pointer',
                         qrBarberId === b.id
-                          ? 'bg-[#3D2719] text-[#C47B4A] border-[#C47B4A]/50'
-                          : 'bg-[#171717] text-[#A7A19A] border-[#383838] hover:text-[#F4EFE8]',
+                          ? 'bg-[#EEF2FF] text-[#507DE9] border-[#507DE9]/50'
+                          : 'bg-[#F8FAFC] text-[#475569] border-[#E2E8F0] hover:text-[#111827]',
                       ].join(' ')}
                     >
                       {b.name}
@@ -444,17 +444,17 @@ export default function KioscoPage() {
             )}
 
             {/* Identified Barber + Check-In / Break / Check-Out */}
-            <div className="mt-6 pt-5 border-t border-[#2B2B2B]">
+            <div className="mt-6 pt-5 border-t border-[#E2E8F0]">
               {matchedBarber ? (
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between gap-3 p-3.5 rounded-[12px] bg-[#171717] border border-[#383838]">
+                  <div className="flex items-center justify-between gap-3 p-3.5 rounded-[12px] bg-[#F8FAFC] border border-[#E2E8F0]">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-full bg-[#3D2719] border border-[#C47B4A]/50 flex items-center justify-center text-sm font-bold text-[#C47B4A]">
+                      <div className="w-10 h-10 rounded-full bg-[#EEF2FF] border border-[#507DE9]/50 flex items-center justify-center text-sm font-bold text-[#507DE9]">
                         {matchedBarber.avatarInitials}
                       </div>
                       <div>
-                        <p className="font-semibold text-[#F4EFE8]">{matchedBarber.name}</p>
-                        <p className="text-xs text-[#A7A19A]">
+                        <p className="font-semibold text-[#111827]">{matchedBarber.name}</p>
+                        <p className="text-xs text-[#475569]">
                           {isEs ? matchedBarber.role : matchedBarber.roleEn}
                         </p>
                       </div>
@@ -476,7 +476,7 @@ export default function KioscoPage() {
                     <Button
                       size="lg"
                       variant="secondary"
-                      leftIcon={<Coffee className="w-4 h-4 text-[#D9A441]" />}
+                      leftIcon={<Coffee className="w-4 h-4 text-[#D97706]" />}
                       onClick={() => handleAction('break')}
                     >
                       {isEs ? 'Descanso' : 'Break'}
@@ -492,7 +492,7 @@ export default function KioscoPage() {
                   </div>
                 </div>
               ) : (
-                <p className="text-center text-xs text-[#A7A19A]">
+                <p className="text-center text-xs text-[#475569]">
                   {isEs
                     ? 'Ingresa un PIN válido de 4 dígitos para habilitar Entrada / Descanso / Salida.'
                     : 'Enter a valid 4-digit PIN to enable Check-In / Break / Check-Out.'}
@@ -509,7 +509,7 @@ export default function KioscoPage() {
               <CardTitle>
                 {isEs ? 'Estado del equipo en vivo' : 'Live team status'}
               </CardTitle>
-              <p className="text-xs text-[#A7A19A] mt-0.5">
+              <p className="text-xs text-[#475569] mt-0.5">
                 {isEs
                   ? 'Actualización inmediata en todas las sucursales'
                   : 'Real-time status across branches'}
@@ -525,20 +525,20 @@ export default function KioscoPage() {
               return (
                 <div
                   key={barber.id}
-                  className="p-3.5 rounded-[12px] bg-[#171717] border border-[#2B2B2B] flex items-center justify-between gap-3"
+                  className="p-3.5 rounded-[12px] bg-[#F8FAFC] border border-[#E2E8F0] flex items-center justify-between gap-3"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-10 h-10 rounded-full bg-[#3D2719] border border-[#C47B4A]/40 flex items-center justify-center text-xs font-bold text-[#C47B4A] shrink-0">
+                    <div className="w-10 h-10 rounded-full bg-[#EEF2FF] border border-[#507DE9]/40 flex items-center justify-center text-xs font-bold text-[#507DE9] shrink-0">
                       {barber.avatarInitials}
                     </div>
                     <div className="min-w-0">
-                      <p className="font-medium text-sm text-[#F4EFE8] truncate">
+                      <p className="font-medium text-sm text-[#111827] truncate">
                         {barber.name}
                       </p>
-                      <p className="text-xs text-[#A7A19A] truncate">
+                      <p className="text-xs text-[#475569] truncate">
                         {branch?.name ?? barber.branchId}
                       </p>
-                      <p className="text-[11px] text-[#A7A19A] tabular-nums mt-0.5">
+                      <p className="text-[11px] text-[#475569] tabular-nums mt-0.5">
                         {att
                           ? `${isEs ? 'Entrada' : 'In'}: ${att.checkIn}${
                               att.checkOut ? ` · ${isEs ? 'Salida' : 'Out'}: ${att.checkOut}` : ''

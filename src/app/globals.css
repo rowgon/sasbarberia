@@ -1,66 +1,67 @@
 @import "tailwindcss";
 
 :root {
-  --bg-base: #171717;
-  --bg-sidebar: #202020;
-  --bg-surface: #252525;
-  --bg-elevated: #303030;
-  --primary: #C47B4A;
-  --primary-hover: #D48B5A;
-  --primary-muted: #3D2719;
-  --text-primary: #F4EFE8;
-  --text-secondary: #A7A19A;
-  --border: #383838;
-  --border-subtle: #2B2B2B;
-  --success: #4E9B78;
-  --success-muted: #1D3329;
-  --warning: #D9A441;
-  --warning-muted: #382C16;
-  --danger: #D65F5F;
-  --danger-muted: #3A1E1E;
+  --bg-base: #F8FAFC;
+  --bg-sidebar: #FFFFFF;
+  --bg-surface: #FFFFFF;
+  --bg-elevated: #F1F5F9;
+  --primary: #507DE9;
+  --primary-hover: #233982;
+  --primary-muted: #EEF2FF;
+  --text-primary: #111827;
+  --text-secondary: #475569;
+  --border: #E2E8F0;
+  --border-subtle: #F1F5F9;
+  --success: #16A34A;
+  --success-muted: #ECFDF5;
+  --warning: #D97706;
+  --warning-muted: #FFFBEB;
+  --danger: #DC2626;
+  --danger-muted: #FEF2F2;
 }
 
 @theme inline {
-  --color-background: #171717;
-  --color-bg-base: #171717;
-  --color-on-background: #F4EFE8;
-  --color-sidebar: #202020;
-  --color-bg-sidebar: #202020;
-  --color-on-sidebar: #F4EFE8;
-  --color-surface: #252525;
-  --color-bg-surface: #252525;
-  --color-on-surface: #F4EFE8;
-  --color-surface-elevated: #303030;
-  --color-bg-elevated: #303030;
-  --color-on-surface-elevated: #F4EFE8;
+  --color-background: #F8FAFC;
+  --color-bg-base: #F8FAFC;
+  --color-on-background: #111827;
+  --color-sidebar: #FFFFFF;
+  --color-bg-sidebar: #FFFFFF;
+  --color-on-sidebar: #111827;
+  --color-surface: #FFFFFF;
+  --color-bg-surface: #FFFFFF;
+  --color-on-surface: #111827;
+  --color-surface-elevated: #F1F5F9;
+  --color-bg-elevated: #F1F5F9;
+  --color-on-surface-elevated: #111827;
 
-  --color-primary: #C47B4A;
-  --color-on-primary: #171717;
-  --color-primary-hover: #D48B5A;
-  --color-primary-muted: #3D2719;
+  --color-primary: #507DE9;
+  --color-on-primary: #FFFFFF;
+  --color-primary-hover: #233982;
+  --color-primary-muted: #EEF2FF;
 
-  --color-text-primary: #F4EFE8;
-  --color-text-secondary: #A7A19A;
-  --color-border: #383838;
-  --color-border-subtle: #2B2B2B;
+  --color-text-primary: #111827;
+  --color-text-secondary: #475569;
+  --color-border: #E2E8F0;
+  --color-border-subtle: #F1F5F9;
 
-  --color-success: #4E9B78;
-  --color-on-success: #171717;
-  --color-success-muted: #1D3329;
-  --color-warning: #D9A441;
-  --color-on-warning: #171717;
-  --color-warning-muted: #382C16;
-  --color-danger: #D65F5F;
-  --color-on-danger: #171717;
-  --color-danger-muted: #3A1E1E;
-  --color-neutral-muted: #303030;
+  --color-success: #16A34A;
+  --color-on-success: #FFFFFF;
+  --color-success-muted: #ECFDF5;
+  --color-warning: #D97706;
+  --color-on-warning: #FFFFFF;
+  --color-warning-muted: #FFFBEB;
+  --color-danger: #DC2626;
+  --color-on-danger: #FFFFFF;
+  --color-danger-muted: #FEF2F2;
+  --color-neutral-muted: #F1F5F9;
 
-  --font-sans: var(--font-inter), system-ui, sans-serif;
-  --font-display: var(--font-manrope), system-ui, sans-serif;
-  --font-headline: var(--font-manrope), system-ui, sans-serif;
-  --font-title: var(--font-manrope), system-ui, sans-serif;
-  --font-body: var(--font-inter), system-ui, sans-serif;
-  --font-label: var(--font-inter), system-ui, sans-serif;
+  --font-sans: var(--font-raleway), system-ui, sans-serif;
+  --font-display: var(--font-teko), system-ui, sans-serif;
+  --font-headline: var(--font-teko), system-ui, sans-serif;
+  --font-title: var(--font-raleway), system-ui, sans-serif;
+  --font-body: var(--font-raleway), system-ui, sans-serif;
+  --font-label: var(--font-raleway), system-ui, sans-serif;
+  --font-mono: var(--font-mono), monospace;
 
   --radius-sm: 6px;
   --radius-md: 10px;
@@ -76,7 +77,7 @@
   body {
     background-color: var(--bg-base);
     color: var(--text-primary);
-    font-family: var(--font-inter), system-ui, sans-serif;
+    font-family: var(--font-raleway), system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -86,9 +87,13 @@
   h3,
   h4,
   .font-display,
-  .font-headline,
+  .font-headline {
+    font-family: var(--font-teko), system-ui, sans-serif;
+    letter-spacing: 0.01em;
+  }
+
   .font-title {
-    font-family: var(--font-manrope), system-ui, sans-serif;
+    font-family: var(--font-raleway), system-ui, sans-serif;
   }
 
   select {
@@ -103,21 +108,20 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Subtle Warm Obsidian scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #171717;
+  background: #F1F5F9;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #383838;
+  background: #CBD5E1;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #4e4a46;
+  background: #94A3B8;
 }

@@ -236,25 +236,25 @@ export default function DashboardPage() {
       {
         key: 'haircut',
         label: locale === 'es' ? 'Cortes' : 'Haircuts',
-        color: '#C47B4A',
+        color: '#507DE9',
         pct: 48,
       },
       {
         key: 'combo',
         label: locale === 'es' ? 'Paquetes' : 'Combos',
-        color: '#4E9B78',
+        color: '#16A34A',
         pct: 28,
       },
       {
         key: 'beard',
         label: locale === 'es' ? 'Barba' : 'Beard',
-        color: '#D9A441',
+        color: '#D97706',
         pct: 16,
       },
       {
         key: 'treatment',
         label: locale === 'es' ? 'Tratamientos' : 'Treatments',
-        color: '#A7A19A',
+        color: '#475569',
         pct: 8,
       },
     ];
@@ -301,8 +301,8 @@ export default function DashboardPage() {
       header: t('col_time'),
       className: 'tabular-nums font-medium',
       render: (row) => (
-        <span className="inline-flex items-center gap-1.5 text-[#F4EFE8]">
-          <Clock className="w-3.5 h-3.5 text-[#C47B4A]" aria-hidden="true" />
+        <span className="inline-flex items-center gap-1.5 text-[#111827]">
+          <Clock className="w-3.5 h-3.5 text-[#507DE9]" aria-hidden="true" />
           {row.time}
         </span>
       ),
@@ -310,15 +310,15 @@ export default function DashboardPage() {
     {
       key: 'customer',
       header: t('col_customer'),
-      render: (row) => <span className="font-medium text-[#F4EFE8]">{row.customerName}</span>,
+      render: (row) => <span className="font-medium text-[#111827]">{row.customerName}</span>,
     },
     {
       key: 'service',
       header: `${t('col_service')} / ${t('col_barber')}`,
       render: (row) => (
         <div className="flex flex-col">
-          <span className="text-[#F4EFE8] font-medium">{row.serviceName}</span>
-          <span className="text-xs text-[#A7A19A]">{row.barberName}</span>
+          <span className="text-[#111827] font-medium">{row.serviceName}</span>
+          <span className="text-xs text-[#475569]">{row.barberName}</span>
         </div>
       ),
     },
@@ -349,7 +349,7 @@ export default function DashboardPage() {
               size="sm"
               variant="secondary"
               onClick={() => updateAppointmentStatus(row.id, 'in_progress')}
-              leftIcon={<Play className="w-3 h-3 text-[#C47B4A]" />}
+              leftIcon={<Play className="w-3 h-3 text-[#507DE9]" />}
             >
               {locale === 'es' ? 'Iniciar' : 'Start'}
             </Button>
@@ -365,11 +365,10 @@ export default function DashboardPage() {
             </Button>
           )}
           {row.status === 'completed' && (
-            <Link
-              href="/pos"
-              className="inline-flex items-center justify-center rounded-[10px] transition-all duration-120 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C47B4A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#171717] bg-transparent text-[#A7A19A] hover:text-[#F4EFE8] hover:bg-[#303030] border border-transparent font-medium h-8 px-3 text-xs gap-1.5"
-            >
-              {locale === 'es' ? 'Cobrar' : 'Checkout'}
+            <Link href="/pos">
+              <Button size="sm" variant="ghost">
+                {locale === 'es' ? 'Cobrar' : 'Checkout'}
+              </Button>
             </Link>
           )}
         </div>
@@ -396,21 +395,21 @@ export default function DashboardPage() {
       <section className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex flex-col gap-1">
           <div className="flex items-center gap-3 flex-wrap">
-            <h1 className="font-headline text-[26px] leading-[32px] font-bold tracking-[-0.5px] text-[#F4EFE8]">
+            <h1 className="font-headline text-[26px] leading-[32px] font-bold tracking-[-0.5px] text-[#111827]">
               {locale === 'es' ? 'Buenos días, Administrador' : 'Good morning, Manager'}
             </h1>
             <Badge variant="neutral" className="uppercase tracking-wider text-[11px]">
               {activeBranch.name}
             </Badge>
           </div>
-          <p className="text-sm text-[#A7A19A] capitalize">{formattedToday}</p>
+          <p className="text-sm text-[#475569] capitalize">{formattedToday}</p>
         </div>
 
         {/* Date Range Selector */}
         <div
           role="group"
           aria-label={locale === 'es' ? 'Rango de fechas' : 'Date range'}
-          className="inline-flex items-center p-1 rounded-[10px] bg-[#252525] border border-[#383838] self-start md:self-auto"
+          className="inline-flex items-center p-1 rounded-[10px] bg-[#FFFFFF] border border-[#E2E8F0] self-start md:self-auto"
         >
           {(
             [
@@ -428,8 +427,8 @@ export default function DashboardPage() {
                 className={[
                   'px-3 py-1.5 rounded-[6px] text-xs font-medium transition-colors duration-120 cursor-pointer',
                   active
-                    ? 'bg-[#303030] text-[#F4EFE8] border border-[#383838]'
-                    : 'text-[#A7A19A] hover:text-[#F4EFE8]',
+                    ? 'bg-[#F1F5F9] text-[#111827] border border-[#E2E8F0]'
+                    : 'text-[#475569] hover:text-[#111827]',
                 ].join(' ')}
               >
                 {locale === 'es' ? item.es : item.en}
@@ -444,7 +443,7 @@ export default function DashboardPage() {
         aria-label={locale === 'es' ? 'Indicadores clave' : 'Key metrics'}
         className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6"
       >
-        <Link href="/reportes" className="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C47B4A] rounded-[14px]">
+        <Link href="/reportes" className="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#507DE9] rounded-[14px]">
           <KpiCard
             title={t('kpi_revenue_today')}
             value={formatCurrency(displayedRevenue)}
@@ -452,10 +451,10 @@ export default function DashboardPage() {
             deltaTone="positive"
             subtitle={comparisonLabel}
             icon={<DollarSign className="w-5 h-5" />}
-            className="h-full hover:border-[#C47B4A]/70 transition-colors"
+            className="h-full hover:border-[#507DE9]/70 transition-colors"
           />
         </Link>
-        <Link href="/agenda" className="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C47B4A] rounded-[14px]">
+        <Link href="/agenda" className="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#507DE9] rounded-[14px]">
           <KpiCard
             title={t('kpi_appointments_today')}
             value={displayedAppointmentsCount}
@@ -467,10 +466,10 @@ export default function DashboardPage() {
                 : `${branchAppointments.filter((a) => a.status === 'confirmed').length} confirmed`
             }
             icon={<Calendar className="w-5 h-5" />}
-            className="h-full hover:border-[#C47B4A]/70 transition-colors"
+            className="h-full hover:border-[#507DE9]/70 transition-colors"
           />
         </Link>
-        <Link href="/clientes" className="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C47B4A] rounded-[14px]">
+        <Link href="/clientes" className="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#507DE9] rounded-[14px]">
           <KpiCard
             title={locale === 'es' ? 'Ticket promedio' : 'Average ticket'}
             value={formatCurrency(avgTicket)}
@@ -478,10 +477,10 @@ export default function DashboardPage() {
             deltaTone="positive"
             subtitle={`${branchCustomers.length} ${locale === 'es' ? 'clientes activos' : 'active customers'}`}
             icon={<TrendingUp className="w-5 h-5" />}
-            className="h-full hover:border-[#C47B4A]/70 transition-colors"
+            className="h-full hover:border-[#507DE9]/70 transition-colors"
           />
         </Link>
-        <Link href="/caja" className="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C47B4A] rounded-[14px]">
+        <Link href="/caja" className="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#507DE9] rounded-[14px]">
           <KpiCard
             title={t('kpi_cash_balance')}
             value={formatCurrency(cashRegister.currentBalance)}
@@ -491,7 +490,7 @@ export default function DashboardPage() {
               locale === 'es' ? 'barberos activos' : 'active barbers'
             }`}
             icon={<Wallet className="w-5 h-5" />}
-            className="h-full hover:border-[#C47B4A]/70 transition-colors"
+            className="h-full hover:border-[#507DE9]/70 transition-colors"
           />
         </Link>
       </section>
@@ -504,15 +503,15 @@ export default function DashboardPage() {
               <CardTitle className="text-lg">
                 {locale === 'es' ? 'Resumen de ingresos' : 'Revenue overview'}
               </CardTitle>
-              <p className="text-xs text-[#A7A19A] mt-0.5 tabular-nums">
+              <p className="text-xs text-[#475569] mt-0.5 tabular-nums">
                 {locale === 'es' ? 'Tendencia acumulada' : 'Cumulative trend'} ·{' '}
-                <span className="text-[#F4EFE8] font-medium">{formatCurrency(chartTotal)}</span>
+                <span className="text-[#111827] font-medium">{formatCurrency(chartTotal)}</span>
               </p>
             </div>
             <div
               role="group"
               aria-label={locale === 'es' ? 'Periodo de gráfica' : 'Chart period'}
-              className="inline-flex items-center p-1 rounded-[10px] bg-[#171717] border border-[#383838] self-start sm:self-auto"
+              className="inline-flex items-center p-1 rounded-[10px] bg-[#F8FAFC] border border-[#E2E8F0] self-start sm:self-auto"
             >
               {(['7D', '30D', '90D', '1Y'] as const).map((period) => {
                 const active = chartPeriod === period;
@@ -527,8 +526,8 @@ export default function DashboardPage() {
                     className={[
                       'px-2.5 py-1 rounded-[6px] text-xs font-medium transition-colors duration-120 cursor-pointer tabular-nums',
                       active
-                        ? 'bg-[#C47B4A] text-[#171717]'
-                        : 'text-[#A7A19A] hover:text-[#F4EFE8]',
+                        ? 'bg-[#507DE9] text-white'
+                        : 'text-[#475569] hover:text-[#111827]',
                     ].join(' ')}
                   >
                     {period}
@@ -539,11 +538,11 @@ export default function DashboardPage() {
           </CardHeader>
 
           {/* Dark Chart Canvas */}
-          <div className="relative bg-[#171717] border border-[#2B2B2B] rounded-[10px] p-4">
+          <div className="relative bg-[#F8FAFC] border border-[#E2E8F0] rounded-[10px] p-4">
             {hoveredPoint && (
-              <div className="mb-2 inline-flex items-center gap-2 px-2.5 py-1 rounded-[6px] bg-[#303030] border border-[#383838] text-xs text-[#F4EFE8] tabular-nums">
-                <span className="text-[#A7A19A]">{hoveredPoint.label}:</span>
-                <span className="font-semibold text-[#C47B4A]">
+              <div className="mb-2 inline-flex items-center gap-2 px-2.5 py-1 rounded-[6px] bg-[#F1F5F9] border border-[#E2E8F0] text-xs text-[#111827] tabular-nums">
+                <span className="text-[#475569]">{hoveredPoint.label}:</span>
+                <span className="font-semibold text-[#507DE9]">
                   {formatCurrency(hoveredPoint.value)}
                 </span>
               </div>
@@ -556,8 +555,8 @@ export default function DashboardPage() {
             >
               <defs>
                 <linearGradient id="copperAreaGradient" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#C47B4A" stopOpacity="0.28" />
-                  <stop offset="100%" stopColor="#C47B4A" stopOpacity="0.0" />
+                  <stop offset="0%" stopColor="#507DE9" stopOpacity="0.28" />
+                  <stop offset="100%" stopColor="#507DE9" stopOpacity="0.0" />
                 </linearGradient>
               </defs>
               {/* Horizontal Grid lines */}
@@ -571,13 +570,13 @@ export default function DashboardPage() {
                       y1={y}
                       x2={svgWidth - padRight}
                       y2={y}
-                      stroke="#2B2B2B"
+                      stroke="#E2E8F0"
                       strokeWidth="1"
                     />
                     <text
                       x={4}
                       y={y + 4}
-                      fill="#A7A19A"
+                      fill="#475569"
                       fontSize="11"
                       className="tabular-nums"
                     >
@@ -591,7 +590,7 @@ export default function DashboardPage() {
               <path
                 d={linePath}
                 fill="none"
-                stroke="#C47B4A"
+                stroke="#507DE9"
                 strokeWidth="2.5"
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -603,8 +602,8 @@ export default function DashboardPage() {
                     cx={pt.x}
                     cy={pt.y}
                     r={hoveredPoint?.index === idx ? 6 : 4}
-                    fill="#171717"
-                    stroke="#C47B4A"
+                    fill="#F8FAFC"
+                    stroke="#507DE9"
                     strokeWidth="2.5"
                     className="cursor-pointer transition-all"
                     onMouseEnter={() =>
@@ -616,7 +615,7 @@ export default function DashboardPage() {
                     x={pt.x}
                     y={svgHeight - 6}
                     textAnchor="middle"
-                    fill="#A7A19A"
+                    fill="#475569"
                     fontSize="11"
                   >
                     {pt.label}
@@ -634,7 +633,7 @@ export default function DashboardPage() {
               <CardTitle className="text-lg">
                 {locale === 'es' ? 'Ventas por servicio' : 'Sales by service'}
               </CardTitle>
-              <p className="text-xs text-[#A7A19A] mt-0.5">
+              <p className="text-xs text-[#475569] mt-0.5">
                 {locale === 'es' ? 'Distribución de ingresos' : 'Revenue breakdown'}
               </p>
             </div>
@@ -648,7 +647,7 @@ export default function DashboardPage() {
                   cy="60"
                   r="46"
                   fill="none"
-                  stroke="#303030"
+                  stroke="#F1F5F9"
                   strokeWidth="14"
                 />
                 {(() => {
@@ -676,10 +675,10 @@ export default function DashboardPage() {
                 })()}
               </svg>
               <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                <span className="text-[11px] text-[#A7A19A]">
+                <span className="text-[11px] text-[#475569]">
                   {locale === 'es' ? 'Servicios' : 'Services'}
                 </span>
-                <span className="font-headline text-lg font-bold text-[#F4EFE8] tabular-nums">
+                <span className="font-headline text-lg font-bold text-[#111827] tabular-nums">
                   {services.filter((s) => s.active).length}
                 </span>
               </div>
@@ -695,9 +694,9 @@ export default function DashboardPage() {
                     style={{ backgroundColor: cat.color }}
                     aria-hidden="true"
                   />
-                  <span className="text-[#F4EFE8]">{cat.label}</span>
+                  <span className="text-[#111827]">{cat.label}</span>
                 </div>
-                <span className="text-[#A7A19A] font-medium tabular-nums">{cat.pct}%</span>
+                <span className="text-[#475569] font-medium tabular-nums">{cat.pct}%</span>
               </div>
             ))}
           </CardContent>
@@ -707,17 +706,17 @@ export default function DashboardPage() {
       {/* Today's Appointments (8 cols) + Quick Actions & Top Barbers (4 cols) */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <Card padding="none" className="lg:col-span-8 overflow-hidden">
-          <CardHeader className="px-6 py-4 border-b border-[#383838]">
+          <CardHeader className="px-6 py-4 border-b border-[#E2E8F0]">
             <div>
               <CardTitle>{t('upcoming_appointments')}</CardTitle>
-              <p className="text-xs text-[#A7A19A] mt-0.5 tabular-nums">
+              <p className="text-xs text-[#475569] mt-0.5 tabular-nums">
                 {branchAppointments.length}{' '}
                 {locale === 'es' ? 'citas registradas hoy' : 'appointments scheduled today'}
               </p>
             </div>
             <Link
               href="/agenda"
-              className="text-xs font-medium text-[#C47B4A] hover:text-[#D48B5A] transition-colors"
+              className="text-xs font-medium text-[#507DE9] hover:text-[#233982] transition-colors"
             >
               {t('action_view_all')}
             </Link>
@@ -746,32 +745,36 @@ export default function DashboardPage() {
               >
                 {t('action_new_appointment')}
               </Button>
-              <Link
-                href="/pos"
-                className="w-full inline-flex items-center justify-start rounded-[10px] transition-all duration-120 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C47B4A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#171717] bg-[#303030] text-[#F4EFE8] border border-[#383838] hover:bg-[#252525] hover:border-[#C47B4A]/60 font-medium h-10 px-4 text-sm gap-2"
-              >
-                <ShoppingBag className="w-4 h-4 text-[#C47B4A]" />
-                {t('action_new_sale')}
+              <Link href="/pos" className="w-full">
+                <Button
+                  variant="secondary"
+                  className="w-full justify-start"
+                  leftIcon={<ShoppingBag className="w-4 h-4 text-[#507DE9]" />}
+                >
+                  {t('action_new_sale')}
+                </Button>
               </Link>
-              <Link
-                href="/clientes"
-                className="w-full inline-flex items-center justify-start rounded-[10px] transition-all duration-120 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C47B4A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#171717] bg-[#303030] text-[#F4EFE8] border border-[#383838] hover:bg-[#252525] hover:border-[#C47B4A]/60 font-medium h-10 px-4 text-sm gap-2"
-              >
-                <UserPlus className="w-4 h-4 text-[#C47B4A]" />
-                {t('action_add_customer')}
+              <Link href="/clientes" className="w-full">
+                <Button
+                  variant="secondary"
+                  className="w-full justify-start"
+                  leftIcon={<UserPlus className="w-4 h-4 text-[#507DE9]" />}
+                >
+                  {t('action_add_customer')}
+                </Button>
               </Link>
             </div>
             {lowStockProducts.length > 0 && (
               <Link
                 href="/inventario"
-                className="mt-1 p-3 rounded-[10px] bg-[#382C16]/60 border border-[#D9A441]/40 flex items-center justify-between text-xs hover:border-[#D9A441] transition-colors"
+                className="mt-1 p-3 rounded-[10px] bg-[#FFFBEB]/60 border border-[#D97706]/40 flex items-center justify-between text-xs hover:border-[#D97706] transition-colors"
               >
-                <span className="text-[#D9A441] font-medium">
+                <span className="text-[#D97706] font-medium">
                   {locale === 'es'
                     ? `${lowStockProducts.length} producto(s) con stock bajo`
                     : `${lowStockProducts.length} low-stock product(s)`}
                 </span>
-                <span className="text-[#F4EFE8] underline">
+                <span className="text-[#111827] underline">
                   {locale === 'es' ? 'Revisar' : 'Review'}
                 </span>
               </Link>
@@ -784,7 +787,7 @@ export default function DashboardPage() {
               <CardTitle>{locale === 'es' ? 'Equipo en sucursal' : 'Branch barbers'}</CardTitle>
               <Link
                 href="/personal"
-                className="text-xs font-medium text-[#C47B4A] hover:text-[#D48B5A] transition-colors"
+                className="text-xs font-medium text-[#507DE9] hover:text-[#233982] transition-colors"
               >
                 {t('action_view_all')}
               </Link>
@@ -793,15 +796,15 @@ export default function DashboardPage() {
               {branchBarbers.map((barber) => (
                 <div
                   key={barber.id}
-                  className="p-3 rounded-[10px] bg-[#171717] border border-[#2B2B2B] flex items-center justify-between gap-3"
+                  className="p-3 rounded-[10px] bg-[#F8FAFC] border border-[#E2E8F0] flex items-center justify-between gap-3"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-9 h-9 rounded-full bg-[#3D2719] border border-[#C47B4A]/50 flex items-center justify-center text-xs font-semibold text-[#C47B4A] shrink-0">
+                    <div className="w-9 h-9 rounded-full bg-[#EEF2FF] border border-[#507DE9]/50 flex items-center justify-center text-xs font-semibold text-[#507DE9] shrink-0">
                       {barber.avatarInitials}
                     </div>
                     <div className="min-w-0">
-                      <p className="text-sm font-medium text-[#F4EFE8] truncate">{barber.name}</p>
-                      <p className="text-xs text-[#A7A19A] truncate">
+                      <p className="text-sm font-medium text-[#111827] truncate">{barber.name}</p>
+                      <p className="text-xs text-[#475569] truncate">
                         {locale === 'es' ? barber.role : barber.roleEn}
                       </p>
                     </div>
@@ -810,15 +813,15 @@ export default function DashboardPage() {
                     <Badge variant={BARBER_STATUS_BADGE[barber.status]} dot>
                       {barberStatusLabel(barber.status)}
                     </Badge>
-                    <span className="text-xs text-[#A7A19A] tabular-nums">
+                    <span className="text-xs text-[#475569] tabular-nums">
                       {formatCurrency(barber.revenueToday)} · {barber.completedToday}{' '}
-                      <Scissors className="w-3 h-3 inline text-[#C47B4A]" aria-hidden="true" />
+                      <Scissors className="w-3 h-3 inline text-[#507DE9]" aria-hidden="true" />
                     </span>
                   </div>
                 </div>
               ))}
               {branchBarbers.length === 0 && (
-                <p className="text-xs text-[#A7A19A] text-center py-4">
+                <p className="text-xs text-[#475569] text-center py-4">
                   <Users className="w-4 h-4 inline mr-1" aria-hidden="true" />
                   {t('table_empty')}
                 </p>

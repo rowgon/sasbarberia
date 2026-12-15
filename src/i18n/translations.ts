@@ -3,7 +3,7 @@ export type Locale = 'es' | 'en';
 export const translations = {
   es: {
     // Brand & Branches
-    brand_name: 'BarberOS',
+    brand_name: 'Barber Shop',
     branch_centro: 'Sucursal Centro',
     branch_norte: 'Sucursal Norte',
     branch_selector_label: 'Sucursal activa',
@@ -87,7 +87,7 @@ export const translations = {
   },
   en: {
     // Brand & Branches
-    brand_name: 'BarberOS',
+    brand_name: 'Barber Shop',
     branch_centro: 'Sucursal Centro',
     branch_norte: 'Sucursal Norte',
     branch_selector_label: 'Active branch',

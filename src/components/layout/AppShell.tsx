@@ -70,11 +70,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="min-h-screen flex bg-[#171717] text-[#F4EFE8] relative">
+    <div className="min-h-screen flex bg-[#F8FAFC] text-[#111827] relative">
       {/* Mobile / Tablet Sidebar Backdrop */}
       {mobileMenuOpen && (
         <div
-          className="fixed inset-0 bg-[#171717]/80 z-40 lg:hidden"
+          className="fixed inset-0 bg-[#F8FAFC]/80 z-40 lg:hidden"
           aria-hidden="true"
           onClick={() => setMobileMenuOpen(false)}
         />
@@ -84,41 +84,30 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <aside
         aria-label={locale === 'es' ? 'Navegación principal' : 'Main navigation'}
         className={[
-          'fixed inset-y-0 left-0 z-50 w-[248px] min-h-screen bg-[#202020] border-r border-[#383838] flex flex-col',
+          'fixed inset-y-0 left-0 z-50 w-[248px] min-h-screen bg-[#FFFFFF] border-r border-[#E2E8F0] flex flex-col',
           'transition-transform duration-200 ease-out lg:translate-x-0',
           mobileMenuOpen ? 'translate-x-0' : '-translate-x-full',
         ].join(' ')}
       >
         {/* Brand Header */}
-        <div className="h-[72px] px-5 flex items-center justify-between border-b border-[#383838] shrink-0">
+        <div className="h-[72px] px-5 flex items-center justify-between border-b border-[#E2E8F0] bg-[#0B0F19] shrink-0">
           <Link
             href="/"
-            className="flex items-center gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C47B4A] rounded-[10px]"
+            className="flex items-center gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#507DE9] rounded-[10px] min-w-0"
           >
-            <div className="w-9 h-9 rounded-[10px] bg-[#3D2719] border border-[#C47B4A] flex items-center justify-center shrink-0">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path
-                  d="M6 4L18 20M18 4L6 20"
-                  stroke="#C47B4A"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                />
-                <circle cx="6" cy="4" r="2" stroke="#F4EFE8" strokeWidth="1.5" />
-                <circle cx="18" cy="4" r="2" stroke="#F4EFE8" strokeWidth="1.5" />
-              </svg>
-            </div>
-            <div className="flex flex-col min-w-0">
-              <span className="font-headline text-base font-semibold text-[#F4EFE8] tracking-tight leading-tight">
-                {t('brand_name')}
-              </span>
-              <span className="text-xs text-[#A7A19A] truncate">{activeBranch.name}</span>
-            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="https://barber-shop.com.mx/wp-content/uploads/2023/11/cropped-LOGO_Mesa-de-trabajo-1-1.png.webp"
+              alt="Barber Shop"
+              className="h-8 w-auto object-contain brightness-0 invert shrink-0"
+            />
+            <span className="text-[11px] text-[#94A3B8] truncate">{activeBranch.name}</span>
           </Link>
           <button
             type="button"
             onClick={() => setMobileMenuOpen(false)}
             aria-label={t('close_menu')}
-            className="lg:hidden inline-flex items-center justify-center w-8 h-8 rounded-[10px] text-[#A7A19A] hover:text-[#F4EFE8] hover:bg-[#303030] cursor-pointer"
+            className="lg:hidden inline-flex items-center justify-center w-8 h-8 rounded-[10px] text-[#475569] hover:text-[#111827] hover:bg-[#F1F5F9] cursor-pointer"
           >
             <X className="w-5 h-5" aria-hidden="true" />
           </button>
@@ -136,43 +125,43 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   className={[
                     'group relative flex items-center gap-3 px-3 py-2 rounded-[10px] text-sm font-medium transition-colors duration-120 ease-out',
                     active
-                      ? 'bg-[#303030] text-[#F4EFE8]'
-                      : 'text-[#A7A19A] hover:text-[#F4EFE8] hover:bg-[#252525]',
+                      ? 'bg-[#F1F5F9] text-[#111827]'
+                      : 'text-[#475569] hover:text-[#111827] hover:bg-[#FFFFFF]',
                   ].join(' ')}
                 >
                   {active && (
                     <span
-                      className="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-full bg-[#C47B4A]"
+                      className="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-full bg-[#507DE9]"
                       aria-hidden="true"
                     />
                   )}
                   <Icon
                     className={`w-[18px] h-[18px] shrink-0 ${
-                      active ? 'text-[#C47B4A]' : 'text-current'
+                      active ? 'text-[#507DE9]' : 'text-current'
                     }`}
                   />
                   <span className="truncate">{t(item.labelKey)}</span>
                 </Link>
-                {item.dividerAfter && <div className="my-1 border-t border-[#2B2B2B]" />}
+                {item.dividerAfter && <div className="my-1 border-t border-[#E2E8F0]" />}
               </React.Fragment>
             );
           })}
         </nav>
 
         {/* Operational Cash Register Status Card */}
-        <div className="p-3 border-t border-[#383838] shrink-0">
-          <div className="bg-[#252525] border border-[#383838] rounded-[14px] p-3 flex flex-col gap-2">
+        <div className="p-3 border-t border-[#E2E8F0] shrink-0">
+          <div className="bg-[#FFFFFF] border border-[#E2E8F0] rounded-[14px] p-3 flex flex-col gap-2">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-medium text-[#A7A19A]">{t('cash_card_title')}</span>
+              <span className="text-xs font-medium text-[#475569]">{t('cash_card_title')}</span>
               <span
                 className={[
-                  'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[6px] bg-[#171717] border border-[#383838] text-[11px] font-semibold',
-                  cashRegister.isOpen ? 'text-[#4E9B78]' : 'text-[#D65F5F]',
+                  'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[6px] bg-[#F8FAFC] border border-[#E2E8F0] text-[11px] font-semibold',
+                  cashRegister.isOpen ? 'text-[#16A34A]' : 'text-[#DC2626]',
                 ].join(' ')}
               >
                 <span
                   className={`w-1.5 h-1.5 rounded-full ${
-                    cashRegister.isOpen ? 'bg-[#4E9B78]' : 'bg-[#D65F5F]'
+                    cashRegister.isOpen ? 'bg-[#16A34A]' : 'bg-[#DC2626]'
                   }`}
                 />
                 <span>
@@ -181,22 +170,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </span>
             </div>
             <div className="flex items-center justify-between text-xs">
-              <span className="text-[#A7A19A]">{t('cash_opening')}</span>
-              <span className="text-[#F4EFE8] tabular-nums">
+              <span className="text-[#475569]">{t('cash_opening')}</span>
+              <span className="text-[#111827] tabular-nums">
                 {formatCurrency(cashRegister.openingBalance)}
               </span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-xs text-[#A7A19A]">{t('cash_current')}</span>
-              <span className="font-title text-sm font-semibold text-[#C47B4A] tabular-nums">
+              <span className="text-xs text-[#475569]">{t('cash_current')}</span>
+              <span className="font-title text-sm font-semibold text-[#507DE9] tabular-nums">
                 {formatCurrency(cashRegister.currentBalance)}
               </span>
             </div>
             <Link
               href="/caja"
-              className="mt-1 w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-[10px] bg-[#303030] border border-[#383838] hover:border-[#C47B4A] text-[#F4EFE8] text-xs font-medium transition-colors duration-120"
+              className="mt-1 w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-[10px] bg-[#F1F5F9] border border-[#E2E8F0] hover:border-[#507DE9] text-[#111827] text-xs font-medium transition-colors duration-120"
             >
-              <Wallet className="w-3.5 h-3.5 text-[#C47B4A]" aria-hidden="true" />
+              <Wallet className="w-3.5 h-3.5 text-[#507DE9]" aria-hidden="true" />
               <span>{t('cash_view_btn')}</span>
             </Link>
           </div>

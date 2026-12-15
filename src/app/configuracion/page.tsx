@@ -74,12 +74,12 @@ export default function ConfiguracionPage() {
     <div className="space-y-8">
       {/* Header */}
       <div>
-        <h1 className="font-headline text-2xl font-bold text-[#F4EFE8] tracking-[-0.4px]">
+        <h1 className="font-headline text-2xl font-bold text-[#111827] tracking-[-0.4px]">
           {isEs
             ? 'Configuración y Sucursales'
             : 'Settings & Branches'}
         </h1>
-        <p className="text-sm text-[#A7A19A] mt-1">
+        <p className="text-sm text-[#475569] mt-1">
           {isEs
             ? 'Administra tus sedes, horarios y preferencias operativas de tu barbería'
             : 'Manage your locations, opening hours, and barbershop operational preferences'}
@@ -87,15 +87,15 @@ export default function ConfiguracionPage() {
       </div>
 
       {savedNotice && (
-        <div className="flex items-center justify-between gap-3 px-4 py-3 rounded-[14px] bg-[#1E2E26] border border-[#4E9B78]/40 text-sm text-[#F4EFE8]">
+        <div className="flex items-center justify-between gap-3 px-4 py-3 rounded-[14px] bg-[#ECFDF5] border border-[#16A34A]/40 text-sm text-[#111827]">
           <div className="flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-[#4E9B78] shrink-0" />
+            <CheckCircle2 className="w-4 h-4 text-[#16A34A] shrink-0" />
             <span>{savedNotice}</span>
           </div>
           <button
             type="button"
             onClick={() => setSavedNotice(null)}
-            className="text-xs text-[#A7A19A] hover:text-[#F4EFE8] cursor-pointer"
+            className="text-xs text-[#475569] hover:text-[#111827] cursor-pointer"
           >
             {isEs ? 'Cerrar' : 'Close'}
           </button>
@@ -106,8 +106,8 @@ export default function ConfiguracionPage() {
       <form onSubmit={handleSaveBranches} className="space-y-4">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <Building2 className="w-5 h-5 text-[#C47B4A]" />
-            <h2 className="font-title text-lg font-semibold text-[#F4EFE8]">
+            <Building2 className="w-5 h-5 text-[#507DE9]" />
+            <h2 className="font-title text-lg font-semibold text-[#111827]">
               {isEs ? 'Sucursales' : 'Branches'}
             </h2>
           </div>
@@ -199,7 +199,7 @@ export default function ConfiguracionPage() {
       <Card>
         <CardHeader>
           <div className="flex items-center gap-2">
-            <Sliders className="w-5 h-5 text-[#C47B4A]" />
+            <Sliders className="w-5 h-5 text-[#507DE9]" />
             <div>
               <CardTitle>
                 {isEs ? 'Preferencias del negocio' : 'Business preferences'}
@@ -237,12 +237,12 @@ export default function ConfiguracionPage() {
               ]}
             />
 
-            <label className="flex items-center justify-between p-3.5 rounded-[10px] bg-[#171717] border border-[#383838] cursor-pointer">
+            <label className="flex items-center justify-between p-3.5 rounded-[10px] bg-[#F8FAFC] border border-[#E2E8F0] cursor-pointer">
               <div>
-                <p className="text-sm font-medium text-[#F4EFE8]">
+                <p className="text-sm font-medium text-[#111827]">
                   {isEs ? 'Incluir IVA (16%) en precios' : 'Include VAT (16%) in prices'}
                 </p>
-                <p className="text-xs text-[#A7A19A]">
+                <p className="text-xs text-[#475569]">
                   {isEs
                     ? 'Desglose automático en tickets del POS'
                     : 'Automatic breakdown on POS receipts'}
@@ -252,18 +252,18 @@ export default function ConfiguracionPage() {
                 type="checkbox"
                 checked={ivaEnabled}
                 onChange={(e) => setIvaEnabled(e.target.checked)}
-                className="accent-[#C47B4A] w-4 h-4"
+                className="accent-[#507DE9] w-4 h-4"
               />
             </label>
 
-            <label className="flex items-center justify-between p-3.5 rounded-[10px] bg-[#171717] border border-[#383838] cursor-pointer">
+            <label className="flex items-center justify-between p-3.5 rounded-[10px] bg-[#F8FAFC] border border-[#E2E8F0] cursor-pointer">
               <div>
-                <p className="text-sm font-medium text-[#F4EFE8]">
+                <p className="text-sm font-medium text-[#111827]">
                   {isEs
                     ? 'Recordatorios automáticos WhatsApp'
                     : 'Automatic WhatsApp reminders'}
                 </p>
-                <p className="text-xs text-[#A7A19A]">
+                <p className="text-xs text-[#475569]">
                   {isEs
                     ? 'Enviar confirmación 2 horas antes de la cita'
                     : 'Send confirmation 2 hours before appointment'}
@@ -273,20 +273,20 @@ export default function ConfiguracionPage() {
                 type="checkbox"
                 checked={whatsappReminders}
                 onChange={(e) => setWhatsappReminders(e.target.checked)}
-                className="accent-[#C47B4A] w-4 h-4"
+                className="accent-[#507DE9] w-4 h-4"
               />
             </label>
 
-            <label className="flex items-center justify-between p-3.5 rounded-[10px] bg-[#171717] border border-[#383838] cursor-pointer md:col-span-2">
+            <label className="flex items-center justify-between p-3.5 rounded-[10px] bg-[#F8FAFC] border border-[#E2E8F0] cursor-pointer md:col-span-2">
               <div className="flex items-center gap-3">
-                <Globe className="w-4 h-4 text-[#C47B4A] shrink-0" />
+                <Globe className="w-4 h-4 text-[#507DE9] shrink-0" />
                 <div>
-                  <p className="text-sm font-medium text-[#F4EFE8]">
+                  <p className="text-sm font-medium text-[#111827]">
                     {isEs
                       ? 'Calcular comisiones al cerrar venta en POS'
                       : 'Calculate commissions on POS checkout'}
                   </p>
-                  <p className="text-xs text-[#A7A19A]">
+                  <p className="text-xs text-[#475569]">
                     {isEs
                       ? 'Actualiza el acumulado de cada barbero en tiempo real'
                       : 'Updates each barber commission balance in real time'}
@@ -297,7 +297,7 @@ export default function ConfiguracionPage() {
                 type="checkbox"
                 checked={autoCommissionPos}
                 onChange={(e) => setAutoCommissionPos(e.target.checked)}
-                className="accent-[#C47B4A] w-4 h-4"
+                className="accent-[#507DE9] w-4 h-4"
               />
             </label>
           </CardContent>

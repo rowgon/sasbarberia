@@ -5,7 +5,7 @@ export interface User {
   email: string;
   name: string;
   role: UserRole;
-  branchId?: 'centro' | 'norte';
+  branchId?: string;
   barberId?: string;
   tenantId?: string;
 }
@@ -34,9 +34,9 @@ const DEMO_USERS: DemoUser[] = [
     id: 'user-2',
     email: 'owner@barberos.app',
     password: 'owner123',
-    name: 'Dueño del Negocio',
+    name: 'Dueño Barber Shop',
     role: 'owner',
-    branchId: 'centro',
+    branchId: 'recreo',
   },
   {
     id: 'user-3',
@@ -44,8 +44,35 @@ const DEMO_USERS: DemoUser[] = [
     password: 'barber123',
     name: 'Mateo Silva',
     role: 'barber',
-    branchId: 'centro',
+    branchId: 'recreo',
     barberId: 'barber-mateo',
+  },
+  {
+    id: 'user-3b',
+    email: 'mateo@barberos.example',
+    password: '1234',
+    name: 'Mateo Silva',
+    role: 'barber',
+    branchId: 'recreo',
+    barberId: 'barber-mateo',
+  },
+  {
+    id: 'user-3c',
+    email: 'carlos@barberos.example',
+    password: '2345',
+    name: 'Carlos Ruiz',
+    role: 'barber',
+    branchId: 'recreo',
+    barberId: 'barber-carlos',
+  },
+  {
+    id: 'user-3d',
+    email: 'diego@barberos.example',
+    password: '3456',
+    name: 'Diego Vega',
+    role: 'barber',
+    branchId: 'polanco',
+    barberId: 'barber-diego',
   },
   {
     id: 'user-4',
@@ -53,7 +80,7 @@ const DEMO_USERS: DemoUser[] = [
     password: 'customer123',
     name: 'Fernando Reyes',
     role: 'customer',
-    branchId: 'centro',
+    branchId: 'recreo',
   },
 ];
 

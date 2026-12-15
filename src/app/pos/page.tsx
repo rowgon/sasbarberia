@@ -345,10 +345,10 @@ export default function PosPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="font-headline text-2xl font-bold text-[#F4EFE8] tracking-[-0.4px]">
+          <h1 className="font-headline text-2xl font-bold text-[#111827] tracking-[-0.4px]">
             {t('nav_pos')}
           </h1>
-          <p className="text-sm text-[#A7A19A] mt-0.5">
+          <p className="text-sm text-[#475569] mt-0.5">
             {locale === 'es'
               ? `Cobro rápido de servicios y productos · ${activeBranch.name}`
               : `Fast service & retail checkout · ${activeBranch.name}`}
@@ -368,10 +368,10 @@ export default function PosPage() {
       {!cashRegister.isOpen && (
         <div
           role="alert"
-          className="rounded-[14px] bg-[#D9A441]/10 border border-[#D9A441]/40 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+          className="rounded-[14px] bg-[#D97706]/10 border border-[#D97706]/40 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
         >
-          <div className="flex items-center gap-2.5 text-sm text-[#F4EFE8]">
-            <AlertTriangle className="w-4 h-4 text-[#D9A441] shrink-0" aria-hidden="true" />
+          <div className="flex items-center gap-2.5 text-sm text-[#111827]">
+            <AlertTriangle className="w-4 h-4 text-[#D97706] shrink-0" aria-hidden="true" />
             <span>
               {locale === 'es'
                 ? 'Caja cerrada: abre la caja antes de registrar cobros.'
@@ -380,7 +380,7 @@ export default function PosPage() {
           </div>
           <Link
             href="/caja"
-            className="inline-flex items-center justify-center px-3.5 py-2 rounded-[10px] text-xs font-semibold bg-[#D9A441] text-[#171717] hover:bg-[#D9A441]/90 transition-colors shrink-0"
+            className="inline-flex items-center justify-center px-3.5 py-2 rounded-[10px] text-xs font-semibold bg-[#D97706] text-[#F8FAFC] hover:bg-[#D97706]/90 transition-colors shrink-0"
           >
             {locale === 'es' ? 'Ir a Caja' : 'Go to Cash Register'}
           </Link>
@@ -410,8 +410,8 @@ export default function PosPage() {
                       className={[
                         'px-3.5 py-2 rounded-[10px] text-xs font-medium whitespace-nowrap transition-colors duration-120 cursor-pointer',
                         active
-                          ? 'bg-[#C47B4A] text-[#171717]'
-                          : 'bg-[#171717] text-[#A7A19A] border border-[#383838] hover:text-[#F4EFE8] hover:border-[#C47B4A]/60',
+                          ? 'bg-[#507DE9] text-white'
+                          : 'bg-[#F8FAFC] text-[#475569] border border-[#E2E8F0] hover:text-[#111827] hover:border-[#507DE9]/60',
                       ].join(' ')}
                     >
                       {tab.label}
@@ -435,11 +435,11 @@ export default function PosPage() {
             {filteredServices.length > 0 && (
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-medium text-[#A7A19A] uppercase tracking-wider flex items-center gap-1.5">
-                    <Scissors className="w-3.5 h-3.5 text-[#C47B4A]" />
+                  <span className="text-xs font-medium text-[#475569] uppercase tracking-wider flex items-center gap-1.5">
+                    <Scissors className="w-3.5 h-3.5 text-[#507DE9]" />
                     {locale === 'es' ? 'Servicios' : 'Services'}
                   </span>
-                  <span className="text-xs text-[#A7A19A] tabular-nums">
+                  <span className="text-xs text-[#475569] tabular-nums">
                     {filteredServices.length}
                   </span>
                 </div>
@@ -451,24 +451,24 @@ export default function PosPage() {
                         key={service.id}
                         type="button"
                         onClick={() => addServiceToCart(service)}
-                        className="text-left bg-[#171717] border border-[#383838] hover:border-[#C47B4A] hover:bg-[#303030]/60 rounded-[14px] p-4 transition-colors duration-120 cursor-pointer flex flex-col justify-between gap-3 group"
+                        className="text-left bg-[#F8FAFC] border border-[#E2E8F0] hover:border-[#507DE9] hover:bg-[#F1F5F9]/60 rounded-[14px] p-4 transition-colors duration-120 cursor-pointer flex flex-col justify-between gap-3 group"
                       >
                         <div className="flex items-start justify-between gap-2">
                           <div>
-                            <p className="font-title text-sm font-semibold text-[#F4EFE8] group-hover:text-[#D48B5A] transition-colors">
+                            <p className="font-title text-sm font-semibold text-[#111827] group-hover:text-[#233982] transition-colors">
                               {locale === 'es' ? service.name : service.nameEn}
                             </p>
-                            <p className="text-xs text-[#A7A19A] mt-0.5 line-clamp-2">
+                            <p className="text-xs text-[#475569] mt-0.5 line-clamp-2">
                               {locale === 'es' ? service.description : service.descriptionEn}
                             </p>
                           </div>
                           {inCart && <Badge variant="numeric">{inCart.quantity}</Badge>}
                         </div>
-                        <div className="flex items-center justify-between pt-2 border-t border-[#2B2B2B]">
-                          <span className="text-xs text-[#A7A19A] tabular-nums">
+                        <div className="flex items-center justify-between pt-2 border-t border-[#E2E8F0]">
+                          <span className="text-xs text-[#475569] tabular-nums">
                             {service.durationMin} min
                           </span>
-                          <span className="font-title text-sm font-bold text-[#C47B4A] tabular-nums">
+                          <span className="font-title text-sm font-bold text-[#507DE9] tabular-nums">
                             {formatCurrency(service.price)}
                           </span>
                         </div>
@@ -483,11 +483,11 @@ export default function PosPage() {
             {filteredProducts.length > 0 && (
               <div className="space-y-2.5 pt-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-medium text-[#A7A19A] uppercase tracking-wider flex items-center gap-1.5">
-                    <Package className="w-3.5 h-3.5 text-[#C47B4A]" />
+                  <span className="text-xs font-medium text-[#475569] uppercase tracking-wider flex items-center gap-1.5">
+                    <Package className="w-3.5 h-3.5 text-[#507DE9]" />
                     {locale === 'es' ? 'Productos' : 'Products'}
                   </span>
-                  <span className="text-xs text-[#A7A19A] tabular-nums">
+                  <span className="text-xs text-[#475569] tabular-nums">
                     {filteredProducts.length}
                   </span>
                 </div>
@@ -503,18 +503,18 @@ export default function PosPage() {
                         disabled={outOfStock || atMax}
                         onClick={() => addProductToCart(product)}
                         className={[
-                          'text-left bg-[#171717] border border-[#383838] rounded-[14px] p-4 transition-colors duration-120 flex flex-col justify-between gap-3',
+                          'text-left bg-[#F8FAFC] border border-[#E2E8F0] rounded-[14px] p-4 transition-colors duration-120 flex flex-col justify-between gap-3',
                           outOfStock || atMax
                             ? 'opacity-50 cursor-not-allowed'
-                            : 'hover:border-[#C47B4A] hover:bg-[#303030]/60 cursor-pointer group',
+                            : 'hover:border-[#507DE9] hover:bg-[#F1F5F9]/60 cursor-pointer group',
                         ].join(' ')}
                       >
                         <div className="flex items-start justify-between gap-2">
                           <div>
-                            <p className="font-title text-sm font-semibold text-[#F4EFE8] group-hover:text-[#D48B5A] transition-colors">
+                            <p className="font-title text-sm font-semibold text-[#111827] group-hover:text-[#233982] transition-colors">
                               {locale === 'es' ? product.name : product.nameEn}
                             </p>
-                            <p className="text-xs text-[#A7A19A] mt-0.5 tabular-nums">
+                            <p className="text-xs text-[#475569] mt-0.5 tabular-nums">
                               SKU: {product.sku}
                             </p>
                           </div>
@@ -536,8 +536,8 @@ export default function PosPage() {
                             </Badge>
                           )}
                         </div>
-                        <div className="flex items-center justify-between pt-2 border-t border-[#2B2B2B]">
-                          <span className="text-xs text-[#A7A19A]">
+                        <div className="flex items-center justify-between pt-2 border-t border-[#E2E8F0]">
+                          <span className="text-xs text-[#475569]">
                             {outOfStock
                               ? locale === 'es'
                                 ? 'Agotado'
@@ -546,7 +546,7 @@ export default function PosPage() {
                                 ? 'Agregar al ticket'
                                 : 'Add to ticket'}
                           </span>
-                          <span className="font-title text-sm font-bold text-[#C47B4A] tabular-nums">
+                          <span className="font-title text-sm font-bold text-[#507DE9] tabular-nums">
                             {formatCurrency(product.price)}
                           </span>
                         </div>
@@ -558,7 +558,7 @@ export default function PosPage() {
             )}
 
             {filteredServices.length === 0 && filteredProducts.length === 0 && (
-              <div className="py-12 text-center text-sm text-[#A7A19A]">
+              <div className="py-12 text-center text-sm text-[#475569]">
                 {locale === 'es'
                   ? 'No se encontraron servicios o productos con ese filtro.'
                   : 'No services or products match your filter.'}
@@ -570,8 +570,8 @@ export default function PosPage() {
           {recentBranchSales.length > 0 && (
             <Card padding="md" className="space-y-3">
               <div className="flex items-center justify-between">
-                <h2 className="font-title text-sm font-semibold text-[#F4EFE8] flex items-center gap-2">
-                  <Receipt className="w-4 h-4 text-[#C47B4A]" />
+                <h2 className="font-title text-sm font-semibold text-[#111827] flex items-center gap-2">
+                  <Receipt className="w-4 h-4 text-[#507DE9]" />
                   {locale === 'es' ? 'Últimos tickets cobrados' : 'Latest completed tickets'}
                 </h2>
               </div>
@@ -579,13 +579,13 @@ export default function PosPage() {
                 {recentBranchSales.map((sale) => (
                   <div
                     key={sale.id}
-                    className="bg-[#171717] border border-[#2B2B2B] rounded-[10px] px-3.5 py-2.5 flex items-center justify-between gap-2"
+                    className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-[10px] px-3.5 py-2.5 flex items-center justify-between gap-2"
                   >
                     <div className="min-w-0">
-                      <p className="text-xs font-medium text-[#F4EFE8] truncate">
+                      <p className="text-xs font-medium text-[#111827] truncate">
                         {sale.customerName}
                       </p>
-                      <p className="text-[11px] text-[#A7A19A] tabular-nums">
+                      <p className="text-[11px] text-[#475569] tabular-nums">
                         {sale.items.length}{' '}
                         {locale === 'es' ? 'conceptos' : 'items'} ·{' '}
                         {sale.paymentMethod === 'cash'
@@ -601,7 +601,7 @@ export default function PosPage() {
                               : 'Transfer'}
                       </p>
                     </div>
-                    <span className="text-sm font-bold text-[#4E9B78] tabular-nums shrink-0">
+                    <span className="text-sm font-bold text-[#16A34A] tabular-nums shrink-0">
                       {formatCurrency(sale.total)}
                     </span>
                   </div>
@@ -614,10 +614,10 @@ export default function PosPage() {
         {/* Right: Active Ticket (5 cols) */}
         <div className="lg:col-span-5">
           <Card padding="md" className="space-y-5 lg:sticky lg:top-24">
-            <div className="flex items-center justify-between pb-3 border-b border-[#2B2B2B]">
+            <div className="flex items-center justify-between pb-3 border-b border-[#E2E8F0]">
               <div className="flex items-center gap-2">
-                <ShoppingBag className="w-5 h-5 text-[#C47B4A]" />
-                <h2 className="font-title text-base font-semibold text-[#F4EFE8]">
+                <ShoppingBag className="w-5 h-5 text-[#507DE9]" />
+                <h2 className="font-title text-base font-semibold text-[#111827]">
                   {locale === 'es' ? 'Ticket activo' : 'Active ticket'}
                 </h2>
               </div>
@@ -625,7 +625,7 @@ export default function PosPage() {
                 <button
                   type="button"
                   onClick={clearCart}
-                  className="text-xs text-[#A7A19A] hover:text-[#D65F5F] transition-colors cursor-pointer"
+                  className="text-xs text-[#475569] hover:text-[#DC2626] transition-colors cursor-pointer"
                 >
                   {locale === 'es' ? 'Vaciar' : 'Clear'}
                 </button>
@@ -651,9 +651,9 @@ export default function PosPage() {
             {/* Cart Items */}
             <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
               {cart.length === 0 ? (
-                <div className="py-8 px-4 rounded-[10px] bg-[#171717] border border-dashed border-[#383838] text-center space-y-1.5">
-                  <User className="w-6 h-6 text-[#A7A19A] mx-auto" />
-                  <p className="text-sm text-[#A7A19A]">
+                <div className="py-8 px-4 rounded-[10px] bg-[#F8FAFC] border border-dashed border-[#E2E8F0] text-center space-y-1.5">
+                  <User className="w-6 h-6 text-[#475569] mx-auto" />
+                  <p className="text-sm text-[#475569]">
                     {locale === 'es'
                       ? 'Selecciona servicios o productos del catálogo'
                       : 'Select services or products from the catalog'}
@@ -663,13 +663,13 @@ export default function PosPage() {
                 cart.map((item) => (
                   <div
                     key={item.key}
-                    className="bg-[#171717] border border-[#2B2B2B] rounded-[10px] p-3 flex items-center justify-between gap-3"
+                    className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-[10px] p-3 flex items-center justify-between gap-3"
                   >
                     <div className="min-w-0 flex-1">
-                      <p className="text-sm font-medium text-[#F4EFE8] truncate">
+                      <p className="text-sm font-medium text-[#111827] truncate">
                         {locale === 'es' ? item.name : item.nameEn}
                       </p>
-                      <p className="text-xs text-[#A7A19A] tabular-nums">
+                      <p className="text-xs text-[#475569] tabular-nums">
                         {formatCurrency(item.unitPrice)} {locale === 'es' ? 'c/u' : 'ea.'}
                       </p>
                     </div>
@@ -678,24 +678,24 @@ export default function PosPage() {
                         type="button"
                         onClick={() => updateCartQty(item.key, -1)}
                         aria-label={locale === 'es' ? 'Disminuir cantidad' : 'Decrease quantity'}
-                        className="w-7 h-7 rounded-[8px] bg-[#252525] border border-[#383838] text-[#F4EFE8] hover:border-[#C47B4A] inline-flex items-center justify-center cursor-pointer"
+                        className="w-7 h-7 rounded-[8px] bg-[#FFFFFF] border border-[#E2E8F0] text-[#111827] hover:border-[#507DE9] inline-flex items-center justify-center cursor-pointer"
                       >
                         <Minus className="w-3.5 h-3.5" />
                       </button>
-                      <span className="w-6 text-center text-sm font-semibold text-[#F4EFE8] tabular-nums">
+                      <span className="w-6 text-center text-sm font-semibold text-[#111827] tabular-nums">
                         {item.quantity}
                       </span>
                       <button
                         type="button"
                         onClick={() => updateCartQty(item.key, 1)}
                         aria-label={locale === 'es' ? 'Aumentar cantidad' : 'Increase quantity'}
-                        className="w-7 h-7 rounded-[8px] bg-[#252525] border border-[#383838] text-[#F4EFE8] hover:border-[#C47B4A] inline-flex items-center justify-center cursor-pointer"
+                        className="w-7 h-7 rounded-[8px] bg-[#FFFFFF] border border-[#E2E8F0] text-[#111827] hover:border-[#507DE9] inline-flex items-center justify-center cursor-pointer"
                       >
                         <Plus className="w-3.5 h-3.5" />
                       </button>
                     </div>
                     <div className="text-right min-w-[74px]">
-                      <p className="text-sm font-semibold text-[#F4EFE8] tabular-nums">
+                      <p className="text-sm font-semibold text-[#111827] tabular-nums">
                         {formatCurrency(item.unitPrice * item.quantity)}
                       </p>
                     </div>
@@ -703,7 +703,7 @@ export default function PosPage() {
                       type="button"
                       onClick={() => removeFromCart(item.key)}
                       aria-label={locale === 'es' ? 'Eliminar artículo' : 'Remove item'}
-                      className="text-[#A7A19A] hover:text-[#D65F5F] p-1 cursor-pointer"
+                      className="text-[#475569] hover:text-[#DC2626] p-1 cursor-pointer"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -713,7 +713,7 @@ export default function PosPage() {
             </div>
 
             {/* Discount & Tip */}
-            <div className="space-y-3 pt-3 border-t border-[#2B2B2B]">
+            <div className="space-y-3 pt-3 border-t border-[#E2E8F0]">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
                 <Input
                   type="number"
@@ -726,7 +726,7 @@ export default function PosPage() {
                   className="tabular-nums"
                 />
                 <div className="space-y-1.5">
-                  <span className="text-xs font-medium text-[#A7A19A] block">
+                  <span className="text-xs font-medium text-[#475569] block">
                     {locale === 'es' ? 'Propina' : 'Tip'}
                   </span>
                   <div className="grid grid-cols-4 gap-1.5">
@@ -746,8 +746,8 @@ export default function PosPage() {
                           className={[
                             'h-10 rounded-[10px] text-xs font-medium tabular-nums transition-colors cursor-pointer',
                             active
-                              ? 'bg-[#C47B4A] text-[#171717]'
-                              : 'bg-[#171717] text-[#A7A19A] border border-[#383838] hover:text-[#F4EFE8]',
+                              ? 'bg-[#507DE9] text-white'
+                              : 'bg-[#F8FAFC] text-[#475569] border border-[#E2E8F0] hover:text-[#111827]',
                           ].join(' ')}
                         >
                           {label}
@@ -772,8 +772,8 @@ export default function PosPage() {
             </div>
 
             {/* Payment Method */}
-            <div className="space-y-2 pt-2 border-t border-[#2B2B2B]">
-              <span className="text-xs font-medium text-[#A7A19A] block">
+            <div className="space-y-2 pt-2 border-t border-[#E2E8F0]">
+              <span className="text-xs font-medium text-[#475569] block">
                 {locale === 'es' ? 'Método de pago' : 'Payment method'}
               </span>
               <div className="grid grid-cols-2 gap-2">
@@ -787,8 +787,8 @@ export default function PosPage() {
                       className={[
                         'h-10 px-3 rounded-[10px] text-xs font-medium flex items-center justify-center gap-2 border transition-colors cursor-pointer',
                         active
-                          ? 'bg-[#3D2719] text-[#C47B4A] border-[#C47B4A]'
-                          : 'bg-[#171717] text-[#A7A19A] border-[#383838] hover:text-[#F4EFE8]',
+                          ? 'bg-[#EEF2FF] text-[#507DE9] border-[#507DE9]'
+                          : 'bg-[#F8FAFC] text-[#475569] border-[#E2E8F0] hover:text-[#111827]',
                       ].join(' ')}
                     >
                       {opt.icon}
@@ -799,7 +799,7 @@ export default function PosPage() {
               </div>
 
               {paymentMethod === 'combined' && (
-                <div className="mt-2 p-3 rounded-[10px] bg-[#171717] border border-[#383838] space-y-2.5">
+                <div className="mt-2 p-3 rounded-[10px] bg-[#F8FAFC] border border-[#E2E8F0] space-y-2.5">
                   <div className="grid grid-cols-2 gap-2.5">
                     <Input
                       type="number"
@@ -825,9 +825,9 @@ export default function PosPage() {
                       ]}
                     />
                   </div>
-                  <div className="flex items-center justify-between text-xs text-[#A7A19A]">
+                  <div className="flex items-center justify-between text-xs text-[#475569]">
                     <span>{locale === 'es' ? 'Restante:' : 'Remaining:'}</span>
-                    <span className="font-semibold text-[#F4EFE8] tabular-nums">
+                    <span className="font-semibold text-[#111827] tabular-nums">
                       {formatCurrency(combinedSecondaryAmount)}
                     </span>
                   </div>
@@ -836,28 +836,28 @@ export default function PosPage() {
             </div>
 
             {/* Totals & Checkout CTA */}
-            <div className="space-y-2 pt-3 border-t border-[#2B2B2B]">
-              <div className="flex items-center justify-between text-xs text-[#A7A19A]">
+            <div className="space-y-2 pt-3 border-t border-[#E2E8F0]">
+              <div className="flex items-center justify-between text-xs text-[#475569]">
                 <span>{locale === 'es' ? 'Subtotal' : 'Subtotal'}</span>
                 <span className="tabular-nums">{formatCurrency(subtotal)}</span>
               </div>
               {parsedDiscount > 0 && (
-                <div className="flex items-center justify-between text-xs text-[#D65F5F]">
+                <div className="flex items-center justify-between text-xs text-[#DC2626]">
                   <span>{locale === 'es' ? 'Descuento' : 'Discount'}</span>
                   <span className="tabular-nums">-{formatCurrency(parsedDiscount)}</span>
                 </div>
               )}
               {tipAmount > 0 && (
-                <div className="flex items-center justify-between text-xs text-[#4E9B78]">
+                <div className="flex items-center justify-between text-xs text-[#16A34A]">
                   <span>{locale === 'es' ? 'Propina' : 'Tip'}</span>
                   <span className="tabular-nums">+{formatCurrency(tipAmount)}</span>
                 </div>
               )}
-              <div className="flex items-center justify-between pt-2 border-t border-[#2B2B2B]">
-                <span className="font-title text-sm font-semibold text-[#F4EFE8]">
+              <div className="flex items-center justify-between pt-2 border-t border-[#E2E8F0]">
+                <span className="font-title text-sm font-semibold text-[#111827]">
                   {t('col_total')}
                 </span>
-                <span className="font-headline text-2xl font-bold text-[#C47B4A] tabular-nums">
+                <span className="font-headline text-2xl font-bold text-[#507DE9] tabular-nums">
                   {formatCurrency(grandTotal)}
                 </span>
               </div>
@@ -896,18 +896,18 @@ export default function PosPage() {
       >
         {receiptSale && (
           <div className="space-y-4">
-            <div className="flex items-center gap-3 p-3 rounded-[10px] bg-[#171717] border border-[#4E9B78]/40">
-              <CheckCircle2 className="w-5 h-5 text-[#4E9B78] shrink-0" />
+            <div className="flex items-center gap-3 p-3 rounded-[10px] bg-[#F8FAFC] border border-[#16A34A]/40">
+              <CheckCircle2 className="w-5 h-5 text-[#16A34A] shrink-0" />
               <div>
-                <p className="text-sm font-semibold text-[#F4EFE8]">
+                <p className="text-sm font-semibold text-[#111827]">
                   {locale === 'es' ? 'Ticket cobrado con éxito' : 'Ticket charged successfully'}
                 </p>
-                <p className="text-xs text-[#A7A19A] tabular-nums">ID: {receiptSale.sale.id}</p>
+                <p className="text-xs text-[#475569] tabular-nums">ID: {receiptSale.sale.id}</p>
               </div>
             </div>
             <div className="space-y-2 text-xs">
               {receiptSale.sale.items.map((item) => (
-                <div key={item.id} className="flex justify-between text-[#F4EFE8]">
+                <div key={item.id} className="flex justify-between text-[#111827]">
                   <span>
                     {item.quantity}x {item.name}
                   </span>
@@ -917,12 +917,12 @@ export default function PosPage() {
                 </div>
               ))}
               {receiptSale.tip > 0 && (
-                <div className="flex justify-between text-[#4E9B78] pt-1 border-t border-[#2B2B2B]">
+                <div className="flex justify-between text-[#16A34A] pt-1 border-t border-[#E2E8F0]">
                   <span>{locale === 'es' ? 'Propina' : 'Tip'}</span>
                   <span className="tabular-nums">{formatCurrency(receiptSale.tip)}</span>
                 </div>
               )}
-              <div className="flex justify-between text-sm font-bold text-[#C47B4A] pt-2 border-t border-[#2B2B2B]">
+              <div className="flex justify-between text-sm font-bold text-[#507DE9] pt-2 border-t border-[#E2E8F0]">
                 <span>{t('col_total')}</span>
                 <span className="tabular-nums">{formatCurrency(receiptSale.sale.total)}</span>
               </div>

@@ -24,7 +24,7 @@ describe('BarberOSContext', () => {
         <Counter />
       </BarberOSProvider>
     );
-    expect(getByTestId('barber-count').textContent).toBe('3');
+    expect(getByTestId('barber-count').textContent).toBe('4');
     expect(getByTestId('att-count').textContent).toBe('1');
   });
 

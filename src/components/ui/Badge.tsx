@@ -8,21 +8,21 @@ export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
 }
 
 const variantClasses: Record<BadgeVariant, string> = {
-  success: 'bg-[#171717] text-[#4E9B78] border border-[#383838]',
-  warning: 'bg-[#171717] text-[#D9A441] border border-[#383838]',
-  danger: 'bg-[#171717] text-[#D65F5F] border border-[#383838]',
-  primary: 'bg-[#3D2719] text-[#C47B4A] border border-[#C47B4A]/40',
-  neutral: 'bg-[#303030] text-[#A7A19A] border border-[#383838]',
-  numeric: 'bg-[#C47B4A] text-[#171717] border border-transparent tabular-nums font-semibold',
+  success: 'bg-[#F8FAFC] text-[#16A34A] border border-[#E2E8F0]',
+  warning: 'bg-[#F8FAFC] text-[#D97706] border border-[#E2E8F0]',
+  danger: 'bg-[#F8FAFC] text-[#DC2626] border border-[#E2E8F0]',
+  primary: 'bg-[#EEF2FF] text-[#507DE9] border border-[#507DE9]/40',
+  neutral: 'bg-[#F1F5F9] text-[#475569] border border-[#E2E8F0]',
+  numeric: 'bg-[#507DE9] text-white border border-transparent tabular-nums font-semibold',
 };
 
 const dotColors: Record<BadgeVariant, string> = {
-  success: 'bg-[#4E9B78]',
-  warning: 'bg-[#D9A441]',
-  danger: 'bg-[#D65F5F]',
-  primary: 'bg-[#C47B4A]',
-  neutral: 'bg-[#A7A19A]',
-  numeric: 'bg-[#171717]',
+  success: 'bg-[#16A34A]',
+  warning: 'bg-[#D97706]',
+  danger: 'bg-[#DC2626]',
+  primary: 'bg-[#507DE9]',
+  neutral: 'bg-[#475569]',
+  numeric: 'bg-[#F8FAFC]',
 };
 
 export function Badge({

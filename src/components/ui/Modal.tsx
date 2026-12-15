@@ -45,31 +45,31 @@ export function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#171717]/80"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#F8FAFC]/80"
       role="dialog"
       aria-modal="true"
       aria-labelledby={title ? 'modal-title' : undefined}
       onClick={onClose}
     >
       <div
-        className={`w-full ${sizeClasses[size]} bg-[#252525] border border-[#383838] rounded-[14px] shadow-xl flex flex-col max-h-[90vh]`}
+        className={`w-full ${sizeClasses[size]} bg-[#FFFFFF] border border-[#E2E8F0] rounded-[14px] shadow-xl flex flex-col max-h-[90vh]`}
         onClick={(e) => e.stopPropagation()}
       >
         {(title || description) && (
-          <div className="flex items-start justify-between gap-4 px-6 py-4 border-b border-[#2B2B2B] shrink-0">
+          <div className="flex items-start justify-between gap-4 px-6 py-4 border-b border-[#E2E8F0] shrink-0">
             <div>
               {title && (
-                <h2 id="modal-title" className="font-title text-base font-semibold text-[#F4EFE8]">
+                <h2 id="modal-title" className="font-title text-base font-semibold text-[#111827]">
                   {title}
                 </h2>
               )}
-              {description && <p className="text-xs text-[#A7A19A] mt-0.5">{description}</p>}
+              {description && <p className="text-xs text-[#475569] mt-0.5">{description}</p>}
             </div>
             <button
               type="button"
               onClick={onClose}
               aria-label={locale === 'es' ? 'Cerrar' : 'Close'}
-              className="w-8 h-8 rounded-[10px] inline-flex items-center justify-center text-[#A7A19A] hover:text-[#F4EFE8] hover:bg-[#303030] transition-colors duration-120 cursor-pointer shrink-0"
+              className="w-8 h-8 rounded-[10px] inline-flex items-center justify-center text-[#475569] hover:text-[#111827] hover:bg-[#F1F5F9] transition-colors duration-120 cursor-pointer shrink-0"
             >
               <X className="w-4 h-4" aria-hidden="true" />
             </button>
@@ -77,7 +77,7 @@ export function Modal({
         )}
         <div className="p-6 overflow-y-auto flex-1">{children}</div>
         {footer && (
-          <div className="px-6 py-4 border-t border-[#2B2B2B] flex items-center justify-end gap-2 shrink-0">
+          <div className="px-6 py-4 border-t border-[#E2E8F0] flex items-center justify-end gap-2 shrink-0">
             {footer}
           </div>
         )}

@@ -1,4 +1,4 @@
-export type BranchId = 'centro' | 'norte';
+export type BranchId = string;
 
 export interface Branch {
   id: BranchId;
@@ -158,6 +158,11 @@ export interface AttendanceRecord {
   checkIn: string;
   checkOut?: string;
   status: 'present' | 'late' | 'absent';
+  lat?: number;
+  lng?: number;
+  distanceM?: number;
+  gpsVerified?: boolean;
+  method?: 'pin' | 'qr';
 }
 
 export interface CommissionRecord {

@@ -1,5 +1,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import {
+  CLIENT_BARBERS,
+  CLIENT_BRANCHES,
+  CLIENT_CUSTOMERS,
+  CLIENT_PRODUCTS,
+  CLIENT_SERVICES,
+  buildInitialAppointments,
+  buildInitialAttendance,
+} from '@/data/clientSeed';
 import type {
   Appointment,
   Barber,
@@ -35,28 +44,7 @@ const TODAY_ISO = new Date().toISOString().slice(0, 10);
 
 // In-memory server database. In production, replace with SQLite/PostgreSQL.
 class ServerDB {
-  branches: Branch[] = [
-    {
-      id: 'centro',
-      name: 'Sucursal Centro',
-      address: 'Av. Álvaro Obregón 142, Roma Norte, CDMX',
-      phone: '+52 55 4120 8890',
-      openHours: '09:00 - 21:00',
-      lat: 19.4184,
-      lng: -99.1618,
-      geofenceRadiusM: 120,
-    },
-    {
-      id: 'norte',
-      name: 'Sucursal Norte',
-      address: 'Av. Insurgentes Norte 890, Lindavista, CDMX',
-      phone: '+52 55 5586 3412',
-      openHours: '10:00 - 21:00',
-      lat: 19.489,
-      lng: -99.131,
-      geofenceRadiusM: 120,
-    },
-  ];
+  branches: Branch[] = CLIENT_BRANCHES;
 
   barbers: Barber[] = [
     {

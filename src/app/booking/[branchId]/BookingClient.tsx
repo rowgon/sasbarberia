@@ -161,14 +161,14 @@ export function BookingClient() {
 
   if (!branch) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#171717] text-[#F4EFE8] px-4">
+      <div className="min-h-screen flex items-center justify-center bg-[#F8FAFC] text-[#111827] px-4">
         <Card>
           <CardContent className="p-8 text-center">
-            <AlertTriangle className="w-8 h-8 text-[#D65F5F] mx-auto mb-4" />
-            <h2 className="text-lg font-bold text-[#F4EFE8] mb-2">
+            <AlertTriangle className="w-8 h-8 text-[#DC2626] mx-auto mb-4" />
+            <h2 className="text-lg font-bold text-[#111827] mb-2">
               {isEs ? 'Sucursal no encontrada' : 'Branch not found'}
             </h2>
-            <Link href="/" className="text-[#C47B4A] hover:text-[#D48B5A]">
+            <Link href="/" className="text-[#507DE9] hover:text-[#233982]">
               {isEs ? 'Volver al inicio' : 'Back to home'}
             </Link>
           </CardContent>
@@ -179,47 +179,47 @@ export function BookingClient() {
 
   if (confirmation) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#171717] text-[#F4EFE8] px-4 py-8">
+      <div className="min-h-screen flex items-center justify-center bg-[#F8FAFC] text-[#111827] px-4 py-8">
         <Card className="w-full max-w-md text-center">
           <CardContent className="p-8">
-            <div className="w-16 h-16 rounded-full bg-[#1D3329] flex items-center justify-center mx-auto mb-6">
-              <CheckCircle2 className="w-8 h-8 text-[#4E9B78]" />
+            <div className="w-16 h-16 rounded-full bg-[#ECFDF5] flex items-center justify-center mx-auto mb-6">
+              <CheckCircle2 className="w-8 h-8 text-[#16A34A]" />
             </div>
-            <h2 className="text-xl font-bold text-[#F4EFE8] mb-2">
+            <h2 className="text-xl font-bold text-[#111827] mb-2">
               {isEs ? '¡Cita confirmada!' : 'Appointment confirmed!'}
             </h2>
-            <p className="text-[#A7A19A] text-sm mb-6">
+            <p className="text-[#475569] text-sm mb-6">
               {isEs
                 ? 'Tu cita ha sido reservada con éxito.'
                 : 'Your appointment has been booked successfully.'}
             </p>
 
-            <div className="space-y-3 text-left mb-6 p-4 rounded-[12px] bg-[#171717] border border-[#383838]">
+            <div className="space-y-3 text-left mb-6 p-4 rounded-[12px] bg-[#F8FAFC] border border-[#E2E8F0]">
               <div className="flex justify-between text-sm">
-                <span className="text-[#A7A19A]">{isEs ? 'Cliente' : 'Customer'}</span>
-                <span className="text-[#F4EFE8] font-medium">{confirmation.customerName}</span>
+                <span className="text-[#475569]">{isEs ? 'Cliente' : 'Customer'}</span>
+                <span className="text-[#111827] font-medium">{confirmation.customerName}</span>
               </div>
               <div className="flex justify-between text-sm">
-                <span className="text-[#A7A19A]">{isEs ? 'Sucursal' : 'Branch'}</span>
-                <span className="text-[#F4EFE8] font-medium">{branch.name}</span>
+                <span className="text-[#475569]">{isEs ? 'Sucursal' : 'Branch'}</span>
+                <span className="text-[#111827] font-medium">{branch.name}</span>
               </div>
               <div className="flex justify-between text-sm">
-                <span className="text-[#A7A19A]">{isEs ? 'Barbero' : 'Barber'}</span>
-                <span className="text-[#F4EFE8] font-medium">{confirmation.barberName}</span>
+                <span className="text-[#475569]">{isEs ? 'Barbero' : 'Barber'}</span>
+                <span className="text-[#111827] font-medium">{confirmation.barberName}</span>
               </div>
               <div className="flex justify-between text-sm">
-                <span className="text-[#A7A19A]">{isEs ? 'Servicio' : 'Service'}</span>
-                <span className="text-[#F4EFE8] font-medium">{confirmation.serviceName}</span>
+                <span className="text-[#475569]">{isEs ? 'Servicio' : 'Service'}</span>
+                <span className="text-[#111827] font-medium">{confirmation.serviceName}</span>
               </div>
               <div className="flex justify-between text-sm">
-                <span className="text-[#A7A19A]">{isEs ? 'Fecha y hora' : 'Date & time'}</span>
-                <span className="text-[#F4EFE8] font-medium tabular-nums">
+                <span className="text-[#475569]">{isEs ? 'Fecha y hora' : 'Date & time'}</span>
+                <span className="text-[#111827] font-medium tabular-nums">
                   {confirmation.date} · {confirmation.time}
                 </span>
               </div>
-              <div className="flex justify-between text-sm pt-2 border-t border-[#2B2B2B]">
-                <span className="text-[#A7A19A]">{isEs ? 'Total' : 'Total'}</span>
-                <span className="text-[#C47B4A] font-bold tabular-nums">
+              <div className="flex justify-between text-sm pt-2 border-t border-[#E2E8F0]">
+                <span className="text-[#475569]">{isEs ? 'Total' : 'Total'}</span>
+                <span className="text-[#507DE9] font-bold tabular-nums">
                   {formatCurrency(confirmation.price)}
                 </span>
               </div>
@@ -251,7 +251,7 @@ export function BookingClient() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#171717] text-[#F4EFE8] py-8 px-4">
+    <div className="min-h-screen bg-[#F8FAFC] text-[#111827] py-8 px-4">
       <div className="max-w-2xl mx-auto space-y-6">
         {/* Header */}
         <div className="flex items-center justify-between gap-4">
@@ -262,11 +262,11 @@ export function BookingClient() {
             <h1 className="font-headline text-2xl font-bold">
               {isEs ? 'Reserva tu cita en línea' : 'Book your appointment online'}
             </h1>
-            <p className="text-xs text-[#A7A19A] mt-1">
+            <p className="text-xs text-[#475569] mt-1">
               {branch.address} · {branch.openHours}
             </p>
           </div>
-          <Link href="/" className="text-xs text-[#A7A19A] hover:text-[#C47B4A] shrink-0">
+          <Link href="/" className="text-xs text-[#475569] hover:text-[#507DE9] shrink-0">
             {isEs ? 'Panel admin' : 'Admin panel'}
           </Link>
         </div>
@@ -284,10 +284,10 @@ export function BookingClient() {
                 className={[
                   'px-2 py-2.5 rounded-[10px] text-xs font-semibold border transition-colors text-center cursor-pointer',
                   active
-                    ? 'bg-[#C47B4A] text-[#171717] border-[#C47B4A]'
+                    ? 'bg-[#507DE9] text-white border-[#507DE9]'
                     : done
-                    ? 'bg-[#1D3329] text-[#4E9B78] border-[#4E9B78]/40'
-                    : 'bg-[#252525] text-[#A7A19A] border-[#383838]',
+                    ? 'bg-[#ECFDF5] text-[#16A34A] border-[#16A34A]/40'
+                    : 'bg-[#FFFFFF] text-[#475569] border-[#E2E8F0]',
                 ].join(' ')}
               >
                 {isEs ? ws.es : ws.en}
@@ -327,20 +327,20 @@ export function BookingClient() {
                       className={[
                         'p-4 rounded-[12px] border text-left transition-all cursor-pointer',
                         selected
-                          ? 'bg-[#3D2719]/50 border-[#C47B4A]'
-                          : 'bg-[#171717] border-[#383838] hover:border-[#C47B4A]/60',
+                          ? 'bg-[#EEF2FF]/50 border-[#507DE9]'
+                          : 'bg-[#F8FAFC] border-[#E2E8F0] hover:border-[#507DE9]/60',
                       ].join(' ')}
                     >
                       <div className="flex items-start justify-between gap-2">
-                        <span className="font-medium text-sm text-[#F4EFE8] flex items-center gap-1.5">
-                          <Scissors className="w-3.5 h-3.5 text-[#C47B4A]" />
+                        <span className="font-medium text-sm text-[#111827] flex items-center gap-1.5">
+                          <Scissors className="w-3.5 h-3.5 text-[#507DE9]" />
                           {isEs ? svc.name : svc.nameEn}
                         </span>
-                        <span className="text-sm font-bold text-[#C47B4A] tabular-nums">
+                        <span className="text-sm font-bold text-[#507DE9] tabular-nums">
                           {formatCurrency(svc.price)}
                         </span>
                       </div>
-                      <p className="text-xs text-[#A7A19A] mt-1 tabular-nums">
+                      <p className="text-xs text-[#475569] mt-1 tabular-nums">
                         {svc.durationMin} min
                       </p>
                     </button>
@@ -361,16 +361,16 @@ export function BookingClient() {
                       className={[
                         'p-4 rounded-[12px] border text-left flex items-center gap-3 transition-all cursor-pointer',
                         selected
-                          ? 'bg-[#3D2719]/50 border-[#C47B4A]'
-                          : 'bg-[#171717] border-[#383838] hover:border-[#C47B4A]/60',
+                          ? 'bg-[#EEF2FF]/50 border-[#507DE9]'
+                          : 'bg-[#F8FAFC] border-[#E2E8F0] hover:border-[#507DE9]/60',
                       ].join(' ')}
                     >
-                      <div className="w-10 h-10 rounded-full bg-[#C47B4A]/20 border border-[#C47B4A] text-[#C47B4A] font-bold text-xs flex items-center justify-center shrink-0">
+                      <div className="w-10 h-10 rounded-full bg-[#507DE9]/20 border border-[#507DE9] text-[#507DE9] font-bold text-xs flex items-center justify-center shrink-0">
                         {barber.avatarInitials}
                       </div>
                       <div>
-                        <p className="font-medium text-sm text-[#F4EFE8]">{barber.name}</p>
-                        <p className="text-xs text-[#A7A19A]">
+                        <p className="font-medium text-sm text-[#111827]">{barber.name}</p>
+                        <p className="text-xs text-[#475569]">
                           {isEs ? barber.specialty : barber.specialtyEn}
                         </p>
                       </div>
@@ -390,13 +390,13 @@ export function BookingClient() {
                   leftIcon={<Calendar className="w-4 h-4" />}
                 />
                 <div className="space-y-2">
-                  <span className="text-xs font-medium text-[#A7A19A] block">
+                  <span className="text-xs font-medium text-[#475569] block">
                     {isEs
                       ? `Horarios disponibles para ${selectedBarber?.name ?? ''} (${selectedService?.durationMin ?? 30} min)`
                       : `Available slots for ${selectedBarber?.name ?? ''} (${selectedService?.durationMin ?? 30} min)`}
                   </span>
                   {availableTimes.length === 0 ? (
-                    <p className="text-xs text-[#D65F5F]">
+                    <p className="text-xs text-[#DC2626]">
                       {isEs
                         ? 'No hay horarios libres ese día para este barbero. Prueba otra fecha o barbero.'
                         : 'No free slots on this date for this barber. Try another date or barber.'}
@@ -413,8 +413,8 @@ export function BookingClient() {
                             className={[
                               'py-2 px-3 rounded-[8px] text-xs font-semibold tabular-nums border transition-colors cursor-pointer inline-flex items-center justify-center gap-1',
                               active
-                                ? 'bg-[#C47B4A] text-[#171717] border-[#C47B4A]'
-                                : 'bg-[#171717] text-[#F4EFE8] border-[#383838] hover:border-[#C47B4A]/60',
+                                ? 'bg-[#507DE9] text-white border-[#507DE9]'
+                                : 'bg-[#F8FAFC] text-[#111827] border-[#E2E8F0] hover:border-[#507DE9]/60',
                             ].join(' ')}
                           >
                             <Clock className="w-3 h-3" />
@@ -454,7 +454,7 @@ export function BookingClient() {
                   placeholder={isEs ? 'Ej. Fade bajo con navaja' : 'e.g. Low skin fade'}
                 />
                 {formError && (
-                  <p role="alert" className="text-xs text-[#D65F5F]">
+                  <p role="alert" className="text-xs text-[#DC2626]">
                     {formError}
                   </p>
                 )}
@@ -462,7 +462,7 @@ export function BookingClient() {
             )}
 
             {/* Wizard Navigation Footer */}
-            <div className="flex items-center justify-between pt-6 mt-6 border-t border-[#2B2B2B]">
+            <div className="flex items-center justify-between pt-6 mt-6 border-t border-[#E2E8F0]">
               <Button
                 type="button"
                 variant="secondary"

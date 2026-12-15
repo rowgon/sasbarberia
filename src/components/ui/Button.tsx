@@ -13,15 +13,15 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 
 const variantClasses: Record<ButtonVariant, string> = {
   primary:
-    'bg-[#C47B4A] text-[#171717] hover:bg-[#D48B5A] border border-transparent font-medium',
+    'bg-[#507DE9] text-white hover:bg-[#233982] border border-transparent font-medium',
   secondary:
-    'bg-[#303030] text-[#F4EFE8] border border-[#383838] hover:bg-[#252525] hover:border-[#C47B4A]/60 font-medium',
+    'bg-[#F1F5F9] text-[#111827] border border-[#E2E8F0] hover:bg-[#FFFFFF] hover:border-[#507DE9]/60 font-medium',
   ghost:
-    'bg-transparent text-[#A7A19A] hover:text-[#F4EFE8] hover:bg-[#303030] border border-transparent font-medium',
+    'bg-transparent text-[#475569] hover:text-[#111827] hover:bg-[#F1F5F9] border border-transparent font-medium',
   danger:
-    'bg-[#3A1E1E] text-[#D65F5F] border border-[#D65F5F]/40 hover:bg-[#D65F5F] hover:text-[#171717] font-medium',
+    'bg-[#FEF2F2] text-[#DC2626] border border-[#DC2626]/40 hover:bg-[#DC2626] hover:text-[#F8FAFC] font-medium',
   icon:
-    'bg-[#252525] text-[#A7A19A] border border-[#383838] hover:text-[#F4EFE8] hover:bg-[#303030]',
+    'bg-[#FFFFFF] text-[#475569] border border-[#E2E8F0] hover:text-[#111827] hover:bg-[#F1F5F9]',
 };
 
 const sizeClasses: Record<ButtonSize, string> = {
@@ -56,7 +56,7 @@ export function Button({
       disabled={isDisabled}
       className={[
         'inline-flex items-center justify-center rounded-[10px] transition-all duration-120 ease-out',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C47B4A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#171717]',
+        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#507DE9] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F8FAFC]',
         'active:scale-[0.99] cursor-pointer select-none',
         'disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100',
         variantClasses[variant],

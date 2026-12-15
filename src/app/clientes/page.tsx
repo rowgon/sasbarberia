@@ -169,12 +169,12 @@ export default function ClientesPage() {
       header: t('col_customer'),
       render: (row) => (
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-full bg-[#3D2719] border border-[#C47B4A]/40 flex items-center justify-center text-xs font-semibold text-[#C47B4A] shrink-0">
+          <div className="w-9 h-9 rounded-full bg-[#EEF2FF] border border-[#507DE9]/40 flex items-center justify-center text-xs font-semibold text-[#507DE9] shrink-0">
             {getInitials(row.name)}
           </div>
           <div className="min-w-0">
-            <p className="font-medium text-[#F4EFE8] truncate">{row.name}</p>
-            <p className="text-xs text-[#A7A19A] truncate">{row.email ?? '—'}</p>
+            <p className="font-medium text-[#111827] truncate">{row.name}</p>
+            <p className="text-xs text-[#475569] truncate">{row.email ?? '—'}</p>
           </div>
         </div>
       ),
@@ -182,7 +182,7 @@ export default function ClientesPage() {
     {
       key: 'phone',
       header: locale === 'es' ? 'Teléfono' : 'Phone',
-      className: 'tabular-nums text-[#A7A19A]',
+      className: 'tabular-nums text-[#475569]',
       render: (row) => row.phone,
     },
     {
@@ -193,7 +193,7 @@ export default function ClientesPage() {
     {
       key: 'barber',
       header: locale === 'es' ? 'Barbero preferido' : 'Preferred barber',
-      className: 'text-[#A7A19A]',
+      className: 'text-[#475569]',
       render: (row) => getBarberName(row.preferredBarberId),
     },
     {
@@ -213,7 +213,7 @@ export default function ClientesPage() {
     {
       key: 'lastVisit',
       header: locale === 'es' ? 'Última visita' : 'Last visit',
-      className: 'tabular-nums text-[#A7A19A]',
+      className: 'tabular-nums text-[#475569]',
       render: (row) => row.lastVisit,
     },
     {
@@ -232,7 +232,7 @@ export default function ClientesPage() {
             <Button
               size="sm"
               variant="ghost"
-              leftIcon={<ShoppingBag className="w-3.5 h-3.5 text-[#C47B4A]" />}
+              leftIcon={<ShoppingBag className="w-3.5 h-3.5 text-[#507DE9]" />}
             >
               POS
             </Button>
@@ -247,10 +247,10 @@ export default function ClientesPage() {
       {/* Header */}
       <section className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="font-headline text-[26px] leading-[32px] font-bold tracking-[-0.5px] text-[#F4EFE8]">
+          <h1 className="font-headline text-[26px] leading-[32px] font-bold tracking-[-0.5px] text-[#111827]">
             {t('nav_customers')}
           </h1>
-          <p className="text-sm text-[#A7A19A] mt-1">
+          <p className="text-sm text-[#475569] mt-1">
             {branchOnly ? activeBranch.name : locale === 'es' ? 'Todas las sucursales' : 'All branches'}{' '}
             ·{' '}
             {locale === 'es'
@@ -312,7 +312,7 @@ export default function ClientesPage() {
           <div
             role="group"
             aria-label={locale === 'es' ? 'Filtro de sucursal' : 'Branch scope'}
-            className="inline-flex items-center p-1 rounded-[10px] bg-[#171717] border border-[#383838] self-start md:self-auto"
+            className="inline-flex items-center p-1 rounded-[10px] bg-[#F8FAFC] border border-[#E2E8F0] self-start md:self-auto"
           >
             <button
               type="button"
@@ -320,8 +320,8 @@ export default function ClientesPage() {
               className={[
                 'px-3 py-1.5 rounded-[6px] text-xs font-medium transition-colors cursor-pointer',
                 branchOnly
-                  ? 'bg-[#303030] text-[#F4EFE8]'
-                  : 'text-[#A7A19A] hover:text-[#F4EFE8]',
+                  ? 'bg-[#F1F5F9] text-[#111827]'
+                  : 'text-[#475569] hover:text-[#111827]',
               ].join(' ')}
             >
               {activeBranch.name}
@@ -332,8 +332,8 @@ export default function ClientesPage() {
               className={[
                 'px-3 py-1.5 rounded-[6px] text-xs font-medium transition-colors cursor-pointer',
                 !branchOnly
-                  ? 'bg-[#303030] text-[#F4EFE8]'
-                  : 'text-[#A7A19A] hover:text-[#F4EFE8]',
+                  ? 'bg-[#F1F5F9] text-[#111827]'
+                  : 'text-[#475569] hover:text-[#111827]',
               ].join(' ')}
             >
               {locale === 'es' ? 'Todas' : 'All'}
@@ -359,8 +359,8 @@ export default function ClientesPage() {
                 className={[
                   'px-3 py-1.5 rounded-[8px] text-xs font-medium border transition-colors cursor-pointer',
                   active
-                    ? 'bg-[#3D2719] text-[#C47B4A] border-[#C47B4A]/50'
-                    : 'bg-[#171717] text-[#A7A19A] border-[#383838] hover:text-[#F4EFE8]',
+                    ? 'bg-[#EEF2FF] text-[#507DE9] border-[#507DE9]/50'
+                    : 'bg-[#F8FAFC] text-[#475569] border-[#E2E8F0] hover:text-[#111827]',
                 ].join(' ')}
               >
                 {locale === 'es' ? pill.es : pill.en}
@@ -474,7 +474,7 @@ export default function ClientesPage() {
         footer={
           <>
             <Link href="/agenda">
-              <Button variant="secondary" leftIcon={<Calendar className="w-4 h-4 text-[#C47B4A]" />}>
+              <Button variant="secondary" leftIcon={<Calendar className="w-4 h-4 text-[#507DE9]" />}>
                 {t('action_new_appointment')}
               </Button>
             </Link>
@@ -487,39 +487,39 @@ export default function ClientesPage() {
         {selectedCustomer && (
           <div className="flex flex-col gap-5">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div className="p-3.5 rounded-[10px] bg-[#171717] border border-[#2B2B2B]">
-                <p className="text-xs text-[#A7A19A]">
+              <div className="p-3.5 rounded-[10px] bg-[#F8FAFC] border border-[#E2E8F0]">
+                <p className="text-xs text-[#475569]">
                   {locale === 'es' ? 'Contacto' : 'Contact'}
                 </p>
-                <p className="text-sm text-[#F4EFE8] mt-1 flex items-center gap-1.5 tabular-nums">
-                  <Phone className="w-3.5 h-3.5 text-[#C47B4A]" aria-hidden="true" />
+                <p className="text-sm text-[#111827] mt-1 flex items-center gap-1.5 tabular-nums">
+                  <Phone className="w-3.5 h-3.5 text-[#507DE9]" aria-hidden="true" />
                   {selectedCustomer.phone}
                 </p>
                 {selectedCustomer.email && (
-                  <p className="text-xs text-[#A7A19A] mt-1 flex items-center gap-1.5 truncate">
-                    <Mail className="w-3.5 h-3.5 text-[#C47B4A]" aria-hidden="true" />
+                  <p className="text-xs text-[#475569] mt-1 flex items-center gap-1.5 truncate">
+                    <Mail className="w-3.5 h-3.5 text-[#507DE9]" aria-hidden="true" />
                     {selectedCustomer.email}
                   </p>
                 )}
               </div>
 
-              <div className="p-3.5 rounded-[10px] bg-[#171717] border border-[#2B2B2B]">
-                <p className="text-xs text-[#A7A19A]">
+              <div className="p-3.5 rounded-[10px] bg-[#F8FAFC] border border-[#E2E8F0]">
+                <p className="text-xs text-[#475569]">
                   {locale === 'es' ? 'Consumo total' : 'Total spend'}
                 </p>
-                <p className="font-headline text-lg font-bold text-[#F4EFE8] mt-1 tabular-nums">
+                <p className="font-headline text-lg font-bold text-[#111827] mt-1 tabular-nums">
                   {formatCurrency(selectedCustomer.totalSpent)}
                 </p>
-                <p className="text-xs text-[#A7A19A] mt-0.5 tabular-nums">
+                <p className="text-xs text-[#475569] mt-0.5 tabular-nums">
                   {locale === 'es' ? 'Última visita:' : 'Last visit:'} {selectedCustomer.lastVisit}
                 </p>
               </div>
 
-              <div className="p-3.5 rounded-[10px] bg-[#171717] border border-[#2B2B2B]">
-                <p className="text-xs text-[#A7A19A]">
+              <div className="p-3.5 rounded-[10px] bg-[#F8FAFC] border border-[#E2E8F0]">
+                <p className="text-xs text-[#475569]">
                   {locale === 'es' ? 'Barbero preferido' : 'Preferred barber'}
                 </p>
-                <p className="text-sm font-medium text-[#F4EFE8] mt-1">
+                <p className="text-sm font-medium text-[#111827] mt-1">
                   {getBarberName(selectedCustomer.preferredBarberId)}
                 </p>
                 <div className="mt-2">
@@ -553,11 +553,11 @@ export default function ClientesPage() {
             />
 
             <div>
-              <h3 className="text-xs font-semibold text-[#A7A19A] uppercase tracking-wider mb-2">
+              <h3 className="text-xs font-semibold text-[#475569] uppercase tracking-wider mb-2">
                 {locale === 'es' ? 'Citas registradas' : 'Recorded appointments'}
               </h3>
               {selectedCustomerAppointments.length === 0 ? (
-                <p className="text-xs text-[#A7A19A] py-3">
+                <p className="text-xs text-[#475569] py-3">
                   {locale === 'es' ? 'Sin citas recientes.' : 'No recent appointments.'}
                 </p>
               ) : (
@@ -565,15 +565,15 @@ export default function ClientesPage() {
                   {selectedCustomerAppointments.map((apt) => (
                     <div
                       key={apt.id}
-                      className="p-3 rounded-[10px] bg-[#171717] border border-[#2B2B2B] flex items-center justify-between gap-3 text-xs"
+                      className="p-3 rounded-[10px] bg-[#F8FAFC] border border-[#E2E8F0] flex items-center justify-between gap-3 text-xs"
                     >
                       <div>
-                        <p className="font-medium text-[#F4EFE8]">{apt.serviceName}</p>
-                        <p className="text-[#A7A19A] tabular-nums">
+                        <p className="font-medium text-[#111827]">{apt.serviceName}</p>
+                        <p className="text-[#475569] tabular-nums">
                           {apt.date} · {apt.time} · {apt.barberName}
                         </p>
                       </div>
-                      <span className="font-semibold text-[#C47B4A] tabular-nums">
+                      <span className="font-semibold text-[#507DE9] tabular-nums">
                         {formatCurrency(apt.price)}
                       </span>
                     </div>

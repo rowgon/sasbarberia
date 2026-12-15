@@ -1,0 +1,190 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Tenant {
+  id                String   @id @default(cuid())
+  name              String
+  owner             String
+  email             String
+  city              String
+  plan              String   @default("pro") // basic | pro | premium
+  status            String   @default("active") // active | trial | suspended
+  branchesCount     Int      @default(9)
+  employeesCount    Int      @default(18)
+  monthlyFee        Int      @default(1199)
+  appointmentsMonth Int      @default(0)
+  createdAt         DateTime @default(now())
+}
+
+model Branch {
+  id              String             @id
+  name            String
+  address         String
+  phone           String
+  whatsapp        String?
+  openHours       String
+  lat             Float
+  lng             Float
+  geofenceRadiusM Int                @default(120)
+  barbers         Barber[]
+  products        Product[]
+  appointments    Appointment[]
+  sales           Sale[]
+  cashRegister    CashRegister?
+  attendance      AttendanceRecord[]
+}
+
+model User {
+  id           String  @id @default(cuid())
+  email        String  @unique
+  passwordHash String
+  name         String
+  role         String // superadmin | owner | barber | customer
+  branchId     String?
+  barberId     String?
+  pin          String?
+}
+
+model Barber {
+  id               String             @id
+  name             String
+  role             String
+  roleEn           String
+  branchId         String
+  branch           Branch             @relation(fields: [branchId], references: [id])
+  status           String             @default("available") // available | busy | break | off
+  commissionRate   Float              @default(0.45)
+  specialty        String
+  specialtyEn      String
+  phone            String
+  pin              String             @default("1234")
+  avatarInitials   String
+  completedToday   Int                @default(0)
+  revenueToday     Int                @default(0)
+  appointments     Appointment[]
+  attendance       AttendanceRecord[]
+}
+
+model Service {
+  id            String  @id
+  name          String
+  nameEn        String
+  category      String // haircut | beard | facial | hair_treatment | combo | hands_feet | waxing | massage
+  durationMin   Int     @default(30)
+  price         Int
+  active        Boolean @default(true)
+  description   String?
+  descriptionEn String?
+}
+
+model Product {
+  id       String  @id
+  sku      String  @unique
+  name     String
+  nameEn   String
+  category String // styling | beard_care | hair_care | facial_care | tools
+  price    Int
+  cost     Int
+  stock    Int
+  minStock Int     @default(5)
+  branchId String
+  branch   Branch  @relation(fields: [branchId], references: [id])
+  active   Boolean @default(true)
+}
+
+model Customer {
+  id                String  @id
+  name              String
+  phone             String
+  email             String?
+  tier              String  @default("regular") // regular | vip | new
+  visitsCount       Int     @default(0)
+  totalSpent        Int     @default(0)
+  lastVisit         String
+  favoriteBarberId  String?
+  preferredBranchId String?
+  notes             String?
+}
+
+model Appointment {
+  id           String @id
+  branchId     String
+  branch       Branch @relation(fields: [branchId], references: [id])
+  date         String
+  time         String
+  customerId   String
+  customerName String
+  barberId     String
+  barber       Barber @relation(fields: [barberId], references: [id])
+  barberName   String
+  serviceId    String
+  serviceName  String
+  durationMin  Int
+  price        Int
+  status       String @default("confirmed") // pending | confirmed | in_progress | completed | cancelled
+  notes        String?
+}
+
+model Sale {
+  id            String   @id
+  branchId      String
+  branch        Branch   @relation(fields: [branchId], references: [id])
+  timestamp     DateTime @default(now())
+  customerId    String?
+  customerName  String?
+  barberId      String?
+  barberName    String?
+  itemsJson     String
+  subtotal      Int
+  discount      Int      @default(0)
+  tip           Int      @default(0)
+  total         Int
+  paymentMethod String // cash | card | transfer
+}
+
+model CashRegister {
+  id             String         @id @default(cuid())
+  branchId       String         @unique
+  branch         Branch         @relation(fields: [branchId], references: [id])
+  isOpen         Boolean        @default(true)
+  openedAt       DateTime       @default(now())
+  openingBalance Int            @default(2500)
+  currentBalance Int            @default(2500)
+  movements      CashMovement[]
+}
+
+model CashMovement {
+  id             String       @id
+  cashRegisterId String
+  cashRegister   CashRegister @relation(fields: [cashRegisterId], references: [id])
+  timestamp      DateTime     @default(now())
+  type           String // opening | sale | income | withdrawal | expense
+  amount         Int
+  description    String
+  paymentMethod  String?
+}
+
+model AttendanceRecord {
+  id          String   @id
+  barberId    String
+  barber      Barber   @relation(fields: [barberId], references: [id])
+  barberName  String
+  branchId    String
+  branch      Branch   @relation(fields: [branchId], references: [id])
+  date        String
+  checkIn     String
+  checkOut    String?
+  status      String   @default("present") // present | late | absent
+  lat         Float?
+  lng         Float?
+  distanceM   Int?
+  gpsVerified Boolean  @default(false)
+  method      String? // pin | qr
+  createdAt   DateTime @default(now())
+}

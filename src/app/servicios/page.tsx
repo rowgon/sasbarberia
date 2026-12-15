@@ -161,10 +161,10 @@ export default function ServiciosPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="font-headline text-2xl font-bold text-[#F4EFE8] tracking-[-0.4px]">
+          <h1 className="font-headline text-2xl font-bold text-[#111827] tracking-[-0.4px]">
             {isEs ? 'Catálogo de Servicios' : 'Service Catalog'}
           </h1>
-          <p className="text-sm text-[#A7A19A] mt-1">
+          <p className="text-sm text-[#475569] mt-1">
             {isEs
               ? `${activeCount} de ${services.length} servicios activos en menú`
               : `${activeCount} of ${services.length} services active on menu`}
@@ -193,8 +193,8 @@ export default function ServiciosPage() {
                 className={[
                   'px-3.5 py-1.5 rounded-[10px] text-xs font-medium transition-colors duration-120 cursor-pointer whitespace-nowrap',
                   isSelected
-                    ? 'bg-[#C47B4A] text-[#171717]'
-                    : 'bg-[#252525] text-[#A7A19A] border border-[#383838] hover:text-[#F4EFE8]',
+                    ? 'bg-[#507DE9] text-white'
+                    : 'bg-[#FFFFFF] text-[#475569] border border-[#E2E8F0] hover:text-[#111827]',
                 ].join(' ')}
               >
                 {isEs ? opt.labelEs : opt.labelEn}
@@ -216,7 +216,7 @@ export default function ServiciosPage() {
       {/* Catalog Grid */}
       {filteredServices.length === 0 ? (
         <Card>
-          <div className="py-10 text-center text-sm text-[#A7A19A]">
+          <div className="py-10 text-center text-sm text-[#475569]">
             {isEs
               ? 'No se encontraron servicios con ese filtro.'
               : 'No services match this filter.'}
@@ -248,13 +248,13 @@ export default function ServiciosPage() {
                       className={[
                         'relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border transition-colors duration-150',
                         srv.active
-                          ? 'bg-[#C47B4A] border-[#C47B4A]'
-                          : 'bg-[#171717] border-[#383838]',
+                          ? 'bg-[#507DE9] border-[#507DE9]'
+                          : 'bg-[#F8FAFC] border-[#E2E8F0]',
                       ].join(' ')}
                     >
                       <span
                         className={[
-                          'pointer-events-none inline-block h-4 w-4 rounded-full bg-[#F4EFE8] transition-transform duration-150 mt-0.5',
+                          'pointer-events-none inline-block h-4 w-4 rounded-full bg-[#111827] transition-transform duration-150 mt-0.5',
                           srv.active ? 'translate-x-5' : 'translate-x-1',
                         ].join(' ')}
                       />
@@ -273,31 +273,31 @@ export default function ServiciosPage() {
                       </div>
                     </div>
 
-                    <div className="mt-5 grid grid-cols-3 gap-2 pt-4 border-t border-[#2B2B2B]">
+                    <div className="mt-5 grid grid-cols-3 gap-2 pt-4 border-t border-[#E2E8F0]">
                       <div>
-                        <p className="text-[11px] text-[#A7A19A] flex items-center gap-1">
-                          <Clock className="w-3 h-3 text-[#C47B4A]" />
+                        <p className="text-[11px] text-[#475569] flex items-center gap-1">
+                          <Clock className="w-3 h-3 text-[#507DE9]" />
                           {isEs ? 'Duración' : 'Duration'}
                         </p>
-                        <p className="text-sm font-semibold text-[#F4EFE8] tabular-nums mt-0.5">
+                        <p className="text-sm font-semibold text-[#111827] tabular-nums mt-0.5">
                           {srv.durationMin} min
                         </p>
                       </div>
                       <div>
-                        <p className="text-[11px] text-[#A7A19A] flex items-center gap-1">
-                          <Scissors className="w-3 h-3 text-[#C47B4A]" />
+                        <p className="text-[11px] text-[#475569] flex items-center gap-1">
+                          <Scissors className="w-3 h-3 text-[#507DE9]" />
                           {isEs ? 'Precio' : 'Price'}
                         </p>
-                        <p className="text-sm font-bold text-[#F4EFE8] tabular-nums mt-0.5">
+                        <p className="text-sm font-bold text-[#111827] tabular-nums mt-0.5">
                           {formatCurrency(srv.price)}
                         </p>
                       </div>
                       <div>
-                        <p className="text-[11px] text-[#A7A19A] flex items-center gap-1">
-                          <Percent className="w-3 h-3 text-[#C47B4A]" />
+                        <p className="text-[11px] text-[#475569] flex items-center gap-1">
+                          <Percent className="w-3 h-3 text-[#507DE9]" />
                           {isEs ? 'Comisión' : 'Comm.'}
                         </p>
-                        <p className="text-sm font-semibold text-[#C47B4A] tabular-nums mt-0.5">
+                        <p className="text-sm font-semibold text-[#507DE9] tabular-nums mt-0.5">
                           {commPct}%
                         </p>
                       </div>
@@ -412,12 +412,12 @@ export default function ServiciosPage() {
               value={commissionPct}
               onChange={(e) => setCommissionPct(e.target.value)}
             />
-            <label className="flex items-center gap-2.5 h-10 px-3 rounded-[10px] bg-[#171717] border border-[#383838] text-sm text-[#F4EFE8] cursor-pointer">
+            <label className="flex items-center gap-2.5 h-10 px-3 rounded-[10px] bg-[#F8FAFC] border border-[#E2E8F0] text-sm text-[#111827] cursor-pointer">
               <input
                 type="checkbox"
                 checked={active}
                 onChange={(e) => setActive(e.target.checked)}
-                className="accent-[#C47B4A] w-4 h-4"
+                className="accent-[#507DE9] w-4 h-4"
               />
               <span>{isEs ? 'Disponible en agenda y POS' : 'Available in schedule & POS'}</span>
             </label>
