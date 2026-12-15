@@ -33,6 +33,7 @@ const TODAY_ISO = new Date().toISOString().slice(0, 10);
 const STORAGE_KEY = 'barbershop-mx:v2:state';
 
 type PersistedState = {
+  branches: Branch[];
   activeBranchId: BranchId;
   barbers: Barber[];
   services: Service[];
@@ -539,9 +540,14 @@ interface BarberOSContextValue {
   activeBranchId: BranchId;
   activeBranch: Branch;
   setActiveBranchId: (id: BranchId) => void;
+  addBranch: (branch: Omit<Branch, 'id'>) => Branch;
+  updateBranch: (id: BranchId, patch: Partial<Branch>) => void;
+  deleteBranch: (id: BranchId) => void;
 
   barbers: Barber[];
   updateBarberStatus: (barberId: string, status: BarberStatus) => void;
+  addBarber: (barber: Omit<Barber, 'id' | 'completedToday' | 'revenueToday'>) => Barber;
+  deleteBarber: (id: string) => void;
 
   services: Service[];
   addService: (service: Omit<Service, 'id'>) => void;
@@ -582,6 +588,9 @@ const BarberOSContext = createContext<BarberOSContextValue | undefined>(undefine
 export function BarberOSProvider({ children }: { children: React.ReactNode }) {
   const persisted = loadPersistedState();
 
+  const [branches, setBranches] = useState<Branch[]>(
+    persisted.branches ?? INITIAL_BRANCHES
+  );
   const [activeBranchId, setActiveBranchId] = useState<BranchId>(
     persisted.activeBranchId ?? 'recreo'
   );
@@ -614,6 +623,7 @@ export function BarberOSProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const state: PersistedState = {
+      branches,
       activeBranchId,
       barbers,
       services,
@@ -627,6 +637,7 @@ export function BarberOSProvider({ children }: { children: React.ReactNode }) {
     };
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   }, [
+    branches,
     activeBranchId,
     barbers,
     services,
@@ -640,12 +651,58 @@ export function BarberOSProvider({ children }: { children: React.ReactNode }) {
   ]);
 
   const activeBranch = useMemo(
-    () => INITIAL_BRANCHES.find((b) => b.id === activeBranchId) ?? INITIAL_BRANCHES[0],
+    () => branches.find((b) => b.id === activeBranchId) ?? branches[0],
+    [branches, activeBranchId]
+  );
+
+  const addBranch = useCallback((branch: Omit<Branch, 'id'>): Branch => {
+    const slug = branch.name
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '') || `suc-${Date.now()}`;
+    const created: Branch = { ...branch, id: `${slug}-${Date.now().toString().slice(-4)}` };
+    setBranches((prev) => [...prev, created]);
+    return created;
+  }, []);
+
+  const updateBranch = useCallback((id: BranchId, patch: Partial<Branch>) => {
+    setBranches((prev) => prev.map((b) => (b.id === id ? { ...b, ...patch } : b)));
+  }, []);
+
+  const deleteBranch = useCallback(
+    (id: BranchId) => {
+      setBranches((prev) => {
+        if (prev.length <= 1) return prev;
+        const next = prev.filter((b) => b.id !== id);
+        if (activeBranchId === id && next[0]) {
+          setActiveBranchId(next[0].id);
+        }
+        return next;
+      });
+    },
     [activeBranchId]
   );
 
   const updateBarberStatus = useCallback((barberId: string, status: BarberStatus) => {
     setBarbers((prev) => prev.map((b) => (b.id === barberId ? { ...b, status } : b)));
+  }, []);
+
+  const addBarber = useCallback(
+    (barber: Omit<Barber, 'id' | 'completedToday' | 'revenueToday'>): Barber => {
+      const created: Barber = {
+        ...barber,
+        id: `barber-${Date.now()}`,
+        completedToday: 0,
+        revenueToday: 0,
+      };
+      setBarbers((prev) => [...prev, created]);
+      return created;
+    },
+    []
+  );
+
+  const deleteBarber = useCallback((id: string) => {
+    setBarbers((prev) => prev.filter((b) => b.id !== id));
   }, []);
 
   const addService = useCallback((service: Omit<Service, 'id'>) => {
@@ -884,12 +941,17 @@ export function BarberOSProvider({ children }: { children: React.ReactNode }) {
 
   const value = useMemo<BarberOSContextValue>(
     () => ({
-      branches: INITIAL_BRANCHES,
+      branches,
       activeBranchId,
       activeBranch,
       setActiveBranchId,
+      addBranch,
+      updateBranch,
+      deleteBranch,
       barbers,
       updateBarberStatus,
+      addBarber,
+      deleteBarber,
       services,
       addService,
       updateService,
@@ -917,10 +979,16 @@ export function BarberOSProvider({ children }: { children: React.ReactNode }) {
       markAllNotificationsRead,
     }),
     [
+      branches,
       activeBranchId,
       activeBranch,
+      addBranch,
+      updateBranch,
+      deleteBranch,
       barbers,
       updateBarberStatus,
+      addBarber,
+      deleteBarber,
       services,
       addService,
       updateService,

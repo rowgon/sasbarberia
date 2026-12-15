@@ -6,7 +6,9 @@ import {
   Clock,
   DollarSign,
   Eye,
+  Plus,
   Scissors,
+  Trash2,
   Users,
   Wallet,
 } from 'lucide-react';
@@ -19,6 +21,7 @@ import {
   CardHeader,
   CardTitle,
   DataTable,
+  Input,
   KpiCard,
   Modal,
   Select,
@@ -84,6 +87,8 @@ export default function PersonalPage() {
     appointments,
     toggleBarberAttendance,
     updateBarberStatus,
+    addBarber,
+    deleteBarber,
   } = useBarberOS();
 
   const [activeTab, setActiveTab] = useState<TabKey>('commissions');
@@ -91,6 +96,14 @@ export default function PersonalPage() {
   const [settledIds, setSettledIds] = useState<Record<string, boolean>>({});
   const [selectedBarberId, setSelectedBarberId] = useState<string | null>(null);
   const [settleBanner, setSettleBanner] = useState<string | null>(null);
+
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [newName, setNewName] = useState('');
+  const [newRole, setNewRole] = useState('Barbero Senior');
+  const [newBranchId, setNewBranchId] = useState<BranchId>('recreo');
+  const [newSpecialty, setNewSpecialty] = useState('Corte caballero y barba');
+  const [newPhone, setNewPhone] = useState('+52 55 ');
+  const [newCommissionPct, setNewCommissionPct] = useState('40');
 
   const isEs = locale === 'es';
 
@@ -307,6 +320,19 @@ export default function PersonalPage() {
               {isEs ? 'Liquidar' : 'Settle'}
             </Button>
           )}
+          <Button
+            size="sm"
+            variant="danger"
+            aria-label={isEs ? `Eliminar a ${row.barber.name}` : `Delete ${row.barber.name}`}
+            onClick={() => {
+              deleteBarber(row.barber.id);
+              setSettleBanner(
+                isEs ? `${row.barber.name} eliminado del equipo.` : `${row.barber.name} removed from team.`
+              );
+            }}
+          >
+            <Trash2 className="w-3.5 h-3.5" />
+          </Button>
         </div>
       ),
     },
@@ -416,6 +442,13 @@ export default function PersonalPage() {
               ]}
             />
           </div>
+          <Button
+            variant="secondary"
+            leftIcon={<Plus className="w-4 h-4" />}
+            onClick={() => setIsAddModalOpen(true)}
+          >
+            {isEs ? 'Agregar personal' : 'Add staff'}
+          </Button>
           <Button
             variant="primary"
             leftIcon={<Wallet className="w-4 h-4" />}
@@ -730,6 +763,97 @@ export default function PersonalPage() {
             </div>
           </div>
         )}
+      </Modal>
+
+      <Modal
+        open={isAddModalOpen}
+        onClose={() => setIsAddModalOpen(false)}
+        title={isEs ? 'Agregar personal / barbero' : 'Add staff / barber'}
+        size="md"
+      >
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!newName.trim()) return;
+            const initials = newName
+              .trim()
+              .split(/\s+/)
+              .slice(0, 2)
+              .map((w) => w[0]?.toUpperCase() ?? '')
+              .join('');
+            const rate = Math.min(100, Math.max(0, Number(newCommissionPct) || 40)) / 100;
+            const created = addBarber({
+              name: newName.trim(),
+              role: newRole.trim() || 'Barbero',
+              roleEn: newRole.trim() || 'Barber',
+              branchId: newBranchId,
+              status: 'available',
+              commissionRate: rate,
+              specialty: newSpecialty.trim() || 'Corte y barba',
+              specialtyEn: newSpecialty.trim() || 'Haircut & beard',
+              phone: newPhone.trim() || '+52 55 0000 0000',
+              avatarInitials: initials || 'BS',
+            });
+            setNewName('');
+            setIsAddModalOpen(false);
+            setSettleBanner(
+              isEs
+                ? `${created.name} agregado al equipo correctamente.`
+                : `${created.name} added to team.`
+            );
+          }}
+          className="space-y-4"
+        >
+          <Input
+            label={isEs ? 'Nombre completo *' : 'Full name *'}
+            value={newName}
+            onChange={(e) => setNewName(e.target.value)}
+            placeholder="Ej. Roberto Sánchez"
+            required
+          />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <Input
+              label={isEs ? 'Rol / Puesto' : 'Role'}
+              value={newRole}
+              onChange={(e) => setNewRole(e.target.value)}
+              placeholder="Ej. Barbero Senior"
+            />
+            <Select
+              label={isEs ? 'Sucursal asignada' : 'Assigned branch'}
+              value={newBranchId}
+              onChange={(e) => setNewBranchId(e.target.value)}
+              options={branches.map((b) => ({ value: b.id, label: b.name }))}
+            />
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <Input
+              label={isEs ? 'Teléfono' : 'Phone'}
+              value={newPhone}
+              onChange={(e) => setNewPhone(e.target.value)}
+            />
+            <Input
+              type="number"
+              min={0}
+              max={100}
+              label={isEs ? 'Comisión (%)' : 'Commission (%)'}
+              value={newCommissionPct}
+              onChange={(e) => setNewCommissionPct(e.target.value)}
+            />
+          </div>
+          <Input
+            label={isEs ? 'Especialidad' : 'Specialty'}
+            value={newSpecialty}
+            onChange={(e) => setNewSpecialty(e.target.value)}
+          />
+          <div className="flex justify-end gap-2 pt-2">
+            <Button variant="secondary" type="button" onClick={() => setIsAddModalOpen(false)}>
+              {isEs ? 'Cancelar' : 'Cancel'}
+            </Button>
+            <Button type="submit" leftIcon={<Plus className="w-4 h-4" />}>
+              {isEs ? 'Guardar personal' : 'Save staff'}
+            </Button>
+          </div>
+        </form>
       </Modal>
     </div>
   );

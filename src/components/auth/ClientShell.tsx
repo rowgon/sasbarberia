@@ -3,7 +3,7 @@
 import React, { useEffect } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
-import { routeRequiresAuth } from '@/types/auth';
+import { getHomeRouteForRole, routeRequiresAuth } from '@/types/auth';
 
 export function ClientShell({ children }: { children: React.ReactNode }) {
   const { user, isAuthenticated, isReady } = useAuth();
@@ -15,24 +15,20 @@ export function ClientShell({ children }: { children: React.ReactNode }) {
 
     const requirement = routeRequiresAuth(pathname);
 
-    // Public routes (login, home) — if authenticated, redirect to dashboard
     if (!requirement) {
-      if (isAuthenticated && pathname === '/login') {
-        router.push('/');
+      if (isAuthenticated && user && pathname === '/login') {
+        router.push(getHomeRouteForRole(user.role, user.branchId));
       }
       return;
     }
 
-    // Protected routes
-    if (!isAuthenticated) {
+    if (!isAuthenticated || !user) {
       router.push(`/login?callbackUrl=${encodeURIComponent(pathname)}`);
       return;
     }
 
-    // Role-based access
-    if (requirement && !requirement.allowedRoles.includes(user!.role)) {
-      router.push('/');
-      return;
+    if (!requirement.allowedRoles.includes(user.role)) {
+      router.push(getHomeRouteForRole(user.role, user.branchId));
     }
   }, [pathname, isAuthenticated, user, isReady, router]);
 

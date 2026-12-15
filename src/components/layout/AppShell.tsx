@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { useLocale } from '@/i18n/LocaleContext';
 import type { TranslationKey } from '@/i18n/translations';
+import { useAuth } from '@/context/AuthContext';
 import { useBarberOS } from '@/context/BarberOSContext';
 import { AppHeader } from './AppHeader';
 
@@ -51,6 +52,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     pathname.startsWith('/login') ||
     pathname.startsWith('/booking');
   const { locale, t, formatCurrency } = useLocale();
+  const { user, canAccess } = useAuth();
   const {
     activeBranch,
     cashRegister,
@@ -117,7 +119,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
         {/* Navigation List */}
         <nav className="flex-1 overflow-y-auto py-4 px-3 flex flex-col gap-1">
-          {NAV_ITEMS.map((item) => {
+          {NAV_ITEMS.filter((item) => !user || canAccess(item.href)).map((item) => {
             const active = isRouteActive(item.href);
             const Icon = item.icon;
             return (

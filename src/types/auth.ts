@@ -122,9 +122,17 @@ export function authenticateUser(email: string, password: string): User | null {
   };
 }
 
+export function getHomeRouteForRole(role: UserRole, branchId?: string): string {
+  if (role === 'superadmin') return '/superadmin';
+  if (role === 'barber') return '/barbero';
+  if (role === 'customer') return `/booking/${branchId || 'recreo'}`;
+  return '/';
+}
+
 export function routeRequiresAuth(pathname: string): { required: true; allowedRoles: UserRole[] } | null {
-  const publicRoutes = ['/login', '/'];
-  if (publicRoutes.includes(pathname)) return null;
+  if (pathname === '/login' || pathname.startsWith('/booking')) {
+    return null;
+  }
 
   if (pathname.startsWith('/superadmin')) {
     return { required: true, allowedRoles: ['superadmin'] };
@@ -132,11 +140,15 @@ export function routeRequiresAuth(pathname: string): { required: true; allowedRo
   if (pathname.startsWith('/barbero')) {
     return { required: true, allowedRoles: ['superadmin', 'owner', 'barber'] };
   }
-  if (pathname.startsWith('/caja') || pathname.startsWith('/pos')) {
+  if (
+    pathname.startsWith('/agenda') ||
+    pathname.startsWith('/caja') ||
+    pathname.startsWith('/pos')
+  ) {
     return { required: true, allowedRoles: ['superadmin', 'owner', 'barber'] };
   }
   if (
-    pathname.startsWith('/agenda') ||
+    pathname === '/' ||
     pathname.startsWith('/clientes') ||
     pathname.startsWith('/servicios') ||
     pathname.startsWith('/inventario') ||
@@ -145,10 +157,10 @@ export function routeRequiresAuth(pathname: string): { required: true; allowedRo
     pathname.startsWith('/configuracion') ||
     pathname.startsWith('/kiosco')
   ) {
-    return { required: true, allowedRoles: ['superadmin', 'owner', 'barber'] };
+    return { required: true, allowedRoles: ['superadmin', 'owner'] };
   }
 
-  return null;
+  return { required: true, allowedRoles: ['superadmin', 'owner'] };
 }
 
 export { AUTH_STORAGE_KEY, getStoredUser, storeUser };

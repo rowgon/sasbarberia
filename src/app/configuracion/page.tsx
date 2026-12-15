@@ -1,11 +1,13 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Building2,
   CheckCircle2,
   Globe,
+  Plus,
   Sliders,
+  Trash2,
 } from 'lucide-react';
 import {
   Badge,
@@ -17,6 +19,7 @@ import {
   CardHeader,
   CardTitle,
   Input,
+  Modal,
   Select,
 } from '@/components/ui';
 import { useBarberOS } from '@/context/BarberOSContext';
@@ -25,26 +28,41 @@ import type { BranchId } from '@/types/barberos';
 
 export default function ConfiguracionPage() {
   const { locale, setLocale } = useLocale();
-  const { branches, activeBranchId, setActiveBranchId } = useBarberOS();
+  const {
+    branches,
+    activeBranchId,
+    setActiveBranchId,
+    addBranch,
+    updateBranch,
+    deleteBranch,
+  } = useBarberOS();
   const isEs = locale === 'es';
 
   const [branchEdits, setBranchEdits] = useState<
     Record<BranchId, { name: string; address: string; phone: string; openHours: string }>
-  >(() => {
-    const initial = {} as Record<
-      BranchId,
-      { name: string; address: string; phone: string; openHours: string }
-    >;
+  >({});
+
+  useEffect(() => {
+    const next: Record<BranchId, { name: string; address: string; phone: string; openHours: string }> = {};
     for (const b of branches) {
-      initial[b.id] = {
+      next[b.id] = {
         name: b.name,
         address: b.address,
         phone: b.phone,
         openHours: b.openHours,
       };
     }
-    return initial;
-  });
+    setBranchEdits(next);
+  }, [branches]);
+
+  const [isBranchModalOpen, setIsBranchModalOpen] = useState(false);
+  const [newBranchName, setNewBranchName] = useState('');
+  const [newBranchAddress, setNewBranchAddress] = useState('');
+  const [newBranchPhone, setNewBranchPhone] = useState('');
+  const [newBranchHours, setNewBranchHours] = useState('Lun – Dom: 11:00 – 21:00');
+  const [newBranchLat, setNewBranchLat] = useState('19.3728');
+  const [newBranchLng, setNewBranchLng] = useState('-99.1770');
+  const [newBranchRadius, setNewBranchRadius] = useState('120');
 
   const [ivaEnabled, setIvaEnabled] = useState(true);
   const [whatsappReminders, setWhatsappReminders] = useState(true);
@@ -54,10 +72,39 @@ export default function ConfiguracionPage() {
 
   const handleSaveBranches = (e: React.FormEvent) => {
     e.preventDefault();
+    for (const b of branches) {
+      const edit = branchEdits[b.id];
+      if (edit) {
+        updateBranch(b.id, edit);
+      }
+    }
     setSavedNotice(
       isEs
         ? 'Configuración de sucursales guardada correctamente.'
         : 'Branch settings saved successfully.'
+    );
+  };
+
+  const handleAddBranch = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newBranchName.trim() || !newBranchAddress.trim()) return;
+    const created = addBranch({
+      name: newBranchName.trim(),
+      address: newBranchAddress.trim(),
+      phone: newBranchPhone.trim() || '+52 55 0000 0000',
+      openHours: newBranchHours.trim() || '10:00 – 20:00',
+      lat: Number(newBranchLat) || 19.4326,
+      lng: Number(newBranchLng) || -99.1332,
+      geofenceRadiusM: Number(newBranchRadius) || 120,
+    });
+    setNewBranchName('');
+    setNewBranchAddress('');
+    setNewBranchPhone('');
+    setIsBranchModalOpen(false);
+    setSavedNotice(
+      isEs
+        ? `Sucursal "${created.name}" agregada.`
+        : `Branch "${created.name}" added.`
     );
   };
 
@@ -104,28 +151,46 @@ export default function ConfiguracionPage() {
 
       {/* Section 1: Branches */}
       <form onSubmit={handleSaveBranches} className="space-y-4">
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <Building2 className="w-5 h-5 text-[#507DE9]" />
             <h2 className="font-title text-lg font-semibold text-[#111827]">
-              {isEs ? 'Sucursales' : 'Branches'}
+              {isEs ? `Sucursales (${branches.length})` : `Branches (${branches.length})`}
             </h2>
           </div>
-          <Button type="submit" variant="primary" size="sm">
-            {isEs ? 'Guardar sucursales' : 'Save branches'}
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              leftIcon={<Plus className="w-4 h-4" />}
+              onClick={() => setIsBranchModalOpen(true)}
+            >
+              {isEs ? 'Nueva sucursal' : 'New branch'}
+            </Button>
+            <Button type="submit" variant="primary" size="sm">
+              {isEs ? 'Guardar sucursales' : 'Save branches'}
+            </Button>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           {branches.map((branch) => {
-            const edit = branchEdits[branch.id];
+            const edit = branchEdits[branch.id] ?? {
+              name: branch.name,
+              address: branch.address,
+              phone: branch.phone,
+              openHours: branch.openHours,
+            };
             const isActive = activeBranchId === branch.id;
             return (
               <Card key={branch.id}>
                 <CardHeader>
                   <div>
                     <CardTitle>{edit.name}</CardTitle>
-                    <CardDescription>{branch.id.toUpperCase()}</CardDescription>
+                    <CardDescription>
+                      {branch.id.toUpperCase()} · GPS {branch.lat.toFixed(4)}, {branch.lng.toFixed(4)}
+                    </CardDescription>
                   </div>
                   <div className="flex items-center gap-2">
                     {isActive ? (
@@ -140,6 +205,22 @@ export default function ConfiguracionPage() {
                         onClick={() => setActiveBranchId(branch.id)}
                       >
                         {isEs ? 'Activar' : 'Set active'}
+                      </Button>
+                    )}
+                    {branches.length > 1 && (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="danger"
+                        aria-label={isEs ? `Eliminar ${branch.name}` : `Delete ${branch.name}`}
+                        onClick={() => {
+                          deleteBranch(branch.id);
+                          setSavedNotice(
+                            isEs ? `Sucursal "${branch.name}" eliminada.` : `Branch "${branch.name}" deleted.`
+                          );
+                        }}
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
                       </Button>
                     )}
                   </div>
@@ -309,6 +390,68 @@ export default function ConfiguracionPage() {
           </CardFooter>
         </form>
       </Card>
+
+      <Modal
+        open={isBranchModalOpen}
+        onClose={() => setIsBranchModalOpen(false)}
+        title={isEs ? 'Agregar nueva sucursal' : 'Add new branch'}
+        size="md"
+      >
+        <form onSubmit={handleAddBranch} className="space-y-4">
+          <Input
+            label={isEs ? 'Nombre de sucursal *' : 'Branch name *'}
+            value={newBranchName}
+            onChange={(e) => setNewBranchName(e.target.value)}
+            placeholder="Ej. Barber Shop Condesa"
+            required
+          />
+          <Input
+            label={isEs ? 'Dirección *' : 'Address *'}
+            value={newBranchAddress}
+            onChange={(e) => setNewBranchAddress(e.target.value)}
+            placeholder="Ej. Av. Tamaulipas 120, Condesa, CDMX"
+            required
+          />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <Input
+              label={isEs ? 'Teléfono' : 'Phone'}
+              value={newBranchPhone}
+              onChange={(e) => setNewBranchPhone(e.target.value)}
+              placeholder="+52 55 0000 0000"
+            />
+            <Input
+              label={isEs ? 'Horario' : 'Hours'}
+              value={newBranchHours}
+              onChange={(e) => setNewBranchHours(e.target.value)}
+            />
+          </div>
+          <div className="grid grid-cols-3 gap-3">
+            <Input
+              label="Latitud GPS"
+              value={newBranchLat}
+              onChange={(e) => setNewBranchLat(e.target.value)}
+            />
+            <Input
+              label="Longitud GPS"
+              value={newBranchLng}
+              onChange={(e) => setNewBranchLng(e.target.value)}
+            />
+            <Input
+              label={isEs ? 'Radio GPS (m)' : 'GPS Radius (m)'}
+              value={newBranchRadius}
+              onChange={(e) => setNewBranchRadius(e.target.value)}
+            />
+          </div>
+          <div className="flex justify-end gap-2 pt-2">
+            <Button variant="secondary" type="button" onClick={() => setIsBranchModalOpen(false)}>
+              {isEs ? 'Cancelar' : 'Cancel'}
+            </Button>
+            <Button type="submit" leftIcon={<Plus className="w-4 h-4" />}>
+              {isEs ? 'Agregar sucursal' : 'Add branch'}
+            </Button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 }
