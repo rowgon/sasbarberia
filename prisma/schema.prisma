@@ -187,5 +187,6 @@ model AttendanceRecord {
   distanceM   Int?
   gpsVerified Boolean  @default(false)
   method      String? // pin | qr
+  deviceId    String?
   createdAt   DateTime @default(now())
 }

@@ -163,6 +163,7 @@ export interface AttendanceRecord {
   distanceM?: number;
   gpsVerified?: boolean;
   method?: 'pin' | 'qr';
+  deviceId?: string;
 }
 
 export interface CommissionRecord {

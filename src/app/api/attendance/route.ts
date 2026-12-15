@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getDB, saveDB } from '@/lib/db';
 import { haversineMeters } from '@/lib/geo';
+import { isValidBranchQrToken } from '@/lib/qrToken';
 
 interface AttendancePostBody {
   barberId: string;
@@ -9,6 +10,8 @@ interface AttendancePostBody {
   action: 'in' | 'out' | 'break';
   method: 'pin' | 'qr';
   pin?: string;
+  qrToken?: string;
+  deviceId?: string;
   lat?: number;
   lng?: number;
 }
@@ -34,16 +37,28 @@ export async function GET() {
 
 export async function POST(req: Request) {
   const body = (await req.json()) as AttendancePostBody;
-  const { barberId, branchId, action, method, pin, lat, lng } = body;
+  const { barberId, branchId, action, method, pin, qrToken, deviceId, lat, lng } = body;
 
   if (!barberId || !branchId || !action || !method) {
     return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
   }
 
-  if (typeof lat !== 'number' || typeof lng !== 'number' || !Number.isFinite(lat) || !Number.isFinite(lng)) {
+  if (
+    typeof lat !== 'number' ||
+    typeof lng !== 'number' ||
+    !Number.isFinite(lat) ||
+    !Number.isFinite(lng)
+  ) {
     return NextResponse.json(
-      { error: 'GPS coordinates are required to clock in/out' },
+      { error: 'Ubicación GPS requerida para registrar asistencia.' },
       { status: 403 }
+    );
+  }
+
+  if (method === 'qr' && qrToken && !isValidBranchQrToken(branchId, qrToken)) {
+    return NextResponse.json(
+      { error: 'Código QR expirado o inválido para esta sucursal. Escanea el QR actual en recepción.' },
+      { status: 401 }
     );
   }
 
@@ -57,18 +72,37 @@ export async function POST(req: Request) {
     ]);
 
     if (!branch || !barber) {
-      return NextResponse.json({ error: 'Branch or barber not found' }, { status: 404 });
+      return NextResponse.json({ error: 'Sucursal o barbero no encontrado' }, { status: 404 });
     }
 
     if (method === 'pin' && barber.pin !== (pin ?? '').trim()) {
-      return NextResponse.json({ error: 'Invalid barber PIN' }, { status: 401 });
+      return NextResponse.json({ error: 'PIN personal incorrecto' }, { status: 401 });
+    }
+
+    // Same-device anti-buddy-punching check
+    if (deviceId) {
+      const deviceUsedByOther = await prisma.attendanceRecord.findFirst({
+        where: {
+          date: todayIso,
+          deviceId,
+          barberId: { not: barber.id },
+        },
+      });
+      if (deviceUsedByOther) {
+        return NextResponse.json(
+          {
+            error: `Bloqueo anti-trampa: este dispositivo ya registró la asistencia de ${deviceUsedByOther.barberName} hoy. Cada barbero debe checar desde su propio teléfono.`,
+          },
+          { status: 403 }
+        );
+      }
     }
 
     const distanceM = haversineMeters(lat, lng, branch.lat, branch.lng);
     if (distanceM > branch.geofenceRadiusM) {
       return NextResponse.json(
         {
-          error: `Outside authorized GPS geofence (${distanceM} m > ${branch.geofenceRadiusM} m)`,
+          error: `No te encuentras en el local (${distanceM} m de ${branch.name}; máximo ${branch.geofenceRadiusM} m).`,
           distanceM,
           maxRadiusM: branch.geofenceRadiusM,
         },
@@ -102,12 +136,21 @@ export async function POST(req: Request) {
           distanceM,
           gpsVerified: true,
           method,
+          deviceId: deviceId || null,
         },
       });
     } else if (action === 'out') {
       record = await prisma.attendanceRecord.update({
         where: { id: existing.id },
-        data: { checkOut: nowTime, lat, lng, distanceM, gpsVerified: true, method },
+        data: {
+          checkOut: nowTime,
+          lat,
+          lng,
+          distanceM,
+          gpsVerified: true,
+          method,
+          deviceId: deviceId || existing.deviceId,
+        },
       });
     } else {
       record = existing;
@@ -122,18 +165,32 @@ export async function POST(req: Request) {
   const barber = db.barbers.find((b) => b.id === barberId);
 
   if (!branch || !barber) {
-    return NextResponse.json({ error: 'Branch or barber not found' }, { status: 404 });
+    return NextResponse.json({ error: 'Sucursal o barbero no encontrado' }, { status: 404 });
   }
 
   if (method === 'pin' && (BARBER_PINS[barber.id] ?? '1234') !== (pin ?? '').trim()) {
-    return NextResponse.json({ error: 'Invalid barber PIN' }, { status: 401 });
+    return NextResponse.json({ error: 'PIN personal incorrecto' }, { status: 401 });
+  }
+
+  if (deviceId) {
+    const deviceUsedByOther = db.attendance.find(
+      (r) => r.date === todayIso && r.deviceId === deviceId && r.barberId !== barber.id
+    );
+    if (deviceUsedByOther) {
+      return NextResponse.json(
+        {
+          error: `Bloqueo anti-trampa: este dispositivo ya registró la asistencia de ${deviceUsedByOther.barberName} hoy. Cada barbero debe checar desde su propio teléfono.`,
+        },
+        { status: 403 }
+      );
+    }
   }
 
   const distanceM = haversineMeters(lat, lng, branch.lat, branch.lng);
   if (distanceM > branch.geofenceRadiusM) {
     return NextResponse.json(
       {
-        error: `Outside authorized GPS geofence (${distanceM} m > ${branch.geofenceRadiusM} m)`,
+        error: `No te encuentras en el local (${distanceM} m de ${branch.name}; máximo ${branch.geofenceRadiusM} m).`,
         distanceM,
         maxRadiusM: branch.geofenceRadiusM,
       },
@@ -158,6 +215,7 @@ export async function POST(req: Request) {
       distanceM,
       gpsVerified: true,
       method,
+      deviceId,
     };
     db.attendance.unshift(record);
   } else if (action === 'out') {
@@ -167,6 +225,7 @@ export async function POST(req: Request) {
     existing.distanceM = distanceM;
     existing.gpsVerified = true;
     existing.method = method;
+    if (deviceId) existing.deviceId = deviceId;
   }
 
   saveDB();

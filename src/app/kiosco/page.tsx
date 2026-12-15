@@ -15,6 +15,7 @@ import {
 import { Badge, Button, Card, CardContent, CardHeader, CardTitle, type BadgeVariant } from '@/components/ui';
 import { useBarberOS } from '@/context/BarberOSContext';
 import { useLocale } from '@/i18n/LocaleContext';
+import { getBranchQrToken, getSecondsUntilNextQrWindow } from '@/lib/qrToken';
 import type { BarberStatus } from '@/types/barberos';
 
 const BARBER_PINS: Record<string, string> = {
@@ -411,15 +412,18 @@ export default function KioscoPage() {
                   </svg>
                 </div>
 
-                <div className="text-center space-y-1">
+                <div className="text-center space-y-1.5">
                   <p className="text-xs font-medium text-[#507DE9] flex items-center justify-center gap-1.5">
                     <ShieldCheck className="w-4 h-4" />
-                    {isEs ? 'Token QR activo para' : 'Active QR token for'} {activeBranch.name}
+                    {isEs ? 'Token QR rotativo (30s) ·' : 'Rotating QR token (30s) ·'} {activeBranch.name}
+                  </p>
+                  <p className="font-mono text-sm font-bold text-[#111827] bg-[#F1F5F9] border border-[#E2E8F0] px-3 py-1 rounded-[8px] inline-block tabular-nums">
+                    {getBranchQrToken(activeBranch.id)} · {getSecondsUntilNextQrWindow()}s
                   </p>
                   <p className="text-xs text-[#475569]">
                     {isEs
-                      ? 'Selecciona un barbero para simular lectura de gafete QR:'
-                      : 'Select a barber to simulate QR badge scan:'}
+                      ? 'Cambia cada 30 segundos para evitar capturas por WhatsApp. Selecciona un barbero para simular lectura:'
+                      : 'Rotates every 30s to prevent photo sharing. Select a barber to simulate scan:'}
                   </p>
                 </div>
 

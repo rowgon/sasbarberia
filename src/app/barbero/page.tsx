@@ -24,8 +24,23 @@ import {
 import { useBarberOS } from '@/context/BarberOSContext';
 import { useLocale } from '@/i18n/LocaleContext';
 import { haversineMeters } from '@/lib/geo';
+import { getBranchQrToken } from '@/lib/qrToken';
 import { Badge, Button, Card, Input } from '@/components/ui';
 import type { BarberStatus } from '@/types/barberos';
+
+function getOrCreateDeviceId(): string {
+  if (typeof window === 'undefined') return 'server-device';
+  const key = 'barbershop:device_id';
+  let id = window.localStorage.getItem(key);
+  if (!id) {
+    id =
+      typeof crypto !== 'undefined' && crypto.randomUUID
+        ? crypto.randomUUID()
+        : `dev-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    window.localStorage.setItem(key, id);
+  }
+  return id;
+}
 
 const BARBER_ACCOUNTS: Array<{
   barberId: string;
@@ -65,6 +80,8 @@ export default function BarberoPortalPage() {
   const [verifyMethod, setVerifyMethod] = useState<'pin' | 'qr'>('pin');
   const [checkPin, setCheckPin] = useState('');
   const [qrScanned, setQrScanned] = useState(false);
+  const [qrTokenInput, setQrTokenInput] = useState('');
+  const [deviceBlockedMsg, setDeviceBlockedMsg] = useState('');
   const [cameraActive, setCameraActive] = useState(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
 
@@ -235,6 +252,33 @@ export default function BarberoPortalPage() {
       return;
     }
 
+    const todayIso = new Date().toISOString().slice(0, 10);
+    const deviceOwnerKey = 'barbershop:device_owner_today';
+    const deviceId = getOrCreateDeviceId();
+
+    if (typeof window !== 'undefined') {
+      try {
+        const rawOwner = window.localStorage.getItem(deviceOwnerKey);
+        if (rawOwner) {
+          const parsed = JSON.parse(rawOwner) as {
+            date: string;
+            barberId: string;
+            barberName: string;
+          };
+          if (parsed.date === todayIso && parsed.barberId !== activeBarber.id) {
+            const msg = isEs
+              ? `Bloqueo anti-trampa: este teléfono ya registró hoy la asistencia de ${parsed.barberName}. Cada barbero debe usar su propio dispositivo.`
+              : `Anti-cheat block: this device already recorded attendance for ${parsed.barberName} today. Each barber must use their own phone.`;
+            setDeviceBlockedMsg(msg);
+            setFeedback(msg);
+            return;
+          }
+        }
+      } catch {
+        // Ignore malformed localStorage
+      }
+    }
+
     try {
       const res = await fetch('/api/attendance', {
         method: 'POST',
@@ -245,23 +289,38 @@ export default function BarberoPortalPage() {
           action,
           method: verifyMethod,
           pin: verifyMethod === 'pin' ? checkPin : undefined,
+          qrToken: verifyMethod === 'qr' ? qrTokenInput : undefined,
+          deviceId,
           lat: coords.lat,
           lng: coords.lng,
         }),
       });
       if (!res.ok) {
         const err = (await res.json()) as { error?: string };
-        setFeedback(
+        const msg =
           err.error ??
             (isEs
-              ? 'Asistencia rechazada por validación GPS/PIN del servidor.'
-              : 'Attendance rejected by server GPS/PIN check.')
-        );
+              ? 'Asistencia rechazada por validación GPS/dispositivo del servidor.'
+              : 'Attendance rejected by server GPS/device check.');
+        setDeviceBlockedMsg(res.status === 403 ? msg : '');
+        setFeedback(msg);
         return;
       }
     } catch {
       // Offline fallback continues below
     }
+
+    if (typeof window !== 'undefined') {
+      window.localStorage.setItem(
+        deviceOwnerKey,
+        JSON.stringify({
+          date: todayIso,
+          barberId: activeBarber.id,
+          barberName: activeBarber.name,
+        })
+      );
+    }
+    setDeviceBlockedMsg('');
 
     if (action === 'in') {
       toggleBarberAttendance(activeBarber.id);
@@ -628,10 +687,26 @@ export default function BarberoPortalPage() {
                       <Button size="sm" variant="secondary" leftIcon={<Camera className="w-3.5 h-3.5" />} onClick={() => setCameraActive((v) => !v)}>
                         {cameraActive ? (isEs ? 'Cerrar cámara' : 'Close camera') : isEs ? 'Abrir cámara' : 'Open camera'}
                       </Button>
-                      <Button size="sm" onClick={() => { setQrScanned(true); setCameraActive(false); }}>
+                      <Button
+                        size="sm"
+                        onClick={() => {
+                          setQrTokenInput(getBranchQrToken(activeBranchId));
+                          setQrScanned(true);
+                          setCameraActive(false);
+                        }}
+                      >
                         {isEs ? 'Simular escaneo QR' : 'Simulate QR scan'}
                       </Button>
                     </div>
+                    <Input
+                      label={isEs ? 'Código QR rotativo (del Kiosco)' : 'Rotating QR token (from Kiosk)'}
+                      placeholder="BS-RECREO-XXXXXX"
+                      value={qrTokenInput}
+                      onChange={(e) => {
+                        setQrTokenInput(e.target.value);
+                        setQrScanned(e.target.value.trim().length >= 8);
+                      }}
+                    />
                   </div>
                 </div>
               )}
@@ -639,14 +714,35 @@ export default function BarberoPortalPage() {
               {gpsStatus !== 'verified' && (
                 <div
                   role="alert"
-                  className="rounded-[10px] bg-[#DC2626]/15 border border-[#DC2626]/40 px-3.5 py-2.5 flex items-center gap-2 text-xs text-[#111827]"
+                  className="rounded-[10px] bg-[#FEF2F2] border border-[#DC2626]/50 px-4 py-3 flex items-start gap-2.5 text-xs text-[#111827]"
                 >
-                  <AlertTriangle className="w-4 h-4 text-[#DC2626] shrink-0" />
-                  <span>
-                    {isEs
-                      ? 'Asistencia bloqueada: verifica primero que estás dentro de la sucursal por GPS.'
-                      : 'Attendance locked: verify via GPS that you are inside the barbershop first.'}
-                  </span>
+                  <AlertTriangle className="w-4 h-4 text-[#DC2626] shrink-0 mt-0.5" />
+                  <div className="space-y-0.5">
+                    <p className="font-semibold text-[#DC2626]">
+                      {gpsStatus === 'outside'
+                        ? isEs
+                          ? `No te encuentras en el local (${distanceM} m de ${activeBranch.name})`
+                          : `You are not at the shop (${distanceM} m from ${activeBranch.name})`
+                        : isEs
+                        ? 'Ubicación GPS requerida'
+                        : 'GPS location required'}
+                    </p>
+                    <p className="text-[#475569]">
+                      {isEs
+                        ? `Debes estar dentro de ${activeBranch.geofenceRadiusM} m de la barbería para poder validar tu entrada o salida.`
+                        : `You must be within ${activeBranch.geofenceRadiusM} m of the barbershop to clock in or out.`}
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {deviceBlockedMsg && (
+                <div
+                  role="alert"
+                  className="rounded-[10px] bg-[#FEF2F2] border border-[#DC2626]/50 px-4 py-3 flex items-center gap-2 text-xs text-[#DC2626] font-medium"
+                >
+                  <ShieldAlert className="w-4 h-4 shrink-0" />
+                  <span>{deviceBlockedMsg}</span>
                 </div>
               )}
 
