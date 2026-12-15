@@ -2,14 +2,16 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import {
   AlertTriangle,
+  Building2,
   Calendar,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Clock,
+  LogOut,
   Phone,
   Scissors,
   User,
@@ -23,7 +25,9 @@ import {
   CardHeader,
   CardTitle,
   Input,
+  Select,
 } from '@/components/ui';
+import { useAuth } from '@/context/AuthContext';
 import { useBarberOS } from '@/context/BarberOSContext';
 import { useLocale } from '@/i18n/LocaleContext';
 import { getAvailableTimeSlots } from '@/lib/bookingAvailability';
@@ -33,12 +37,16 @@ type WizardStep = 1 | 2 | 3 | 4;
 
 export function BookingClient() {
   const { locale, formatCurrency } = useLocale();
+  const { isAuthenticated, logout } = useAuth();
   const { branches, services, barbers, appointments, addAppointment } = useBarberOS();
   const params = useParams();
+  const router = useRouter();
   const isEs = locale === 'es';
 
-  const branchId = params.branchId as BranchId;
-  const branch = branches.find((b) => b.id === branchId);
+  const initialBranchId = (params.branchId as BranchId) || branches[0]?.id || 'recreo';
+  const [selectedBranchId, setSelectedBranchId] = useState<BranchId>(initialBranchId);
+  const branchId = selectedBranchId;
+  const branch = branches.find((b) => b.id === branchId) ?? branches[0];
 
   const [step, setStep] = useState<WizardStep>(1);
   const [formServiceId, setFormServiceId] = useState('');
@@ -66,10 +74,10 @@ export function BookingClient() {
   }, []);
 
   const branchServices = useMemo(() => services.filter((s) => s.active), [services]);
-  const branchBarbers = useMemo(
-    () => barbers.filter((b) => b.branchId === branchId),
-    [barbers, branchId]
-  );
+  const branchBarbers = useMemo(() => {
+    const assigned = barbers.filter((b) => b.branchId === branchId);
+    return assigned.length > 0 ? assigned : barbers;
+  }, [barbers, branchId]);
 
   useEffect(() => {
     if (branchServices.length > 0 && !formServiceId) {
@@ -78,7 +86,7 @@ export function BookingClient() {
   }, [branchServices, formServiceId]);
 
   useEffect(() => {
-    if (branchBarbers.length > 0 && !formBarberId) {
+    if (branchBarbers.length > 0 && !branchBarbers.some((b) => b.id === formBarberId)) {
       setFormBarberId(branchBarbers[0].id);
     }
   }, [branchBarbers, formBarberId]);
@@ -251,25 +259,76 @@ export function BookingClient() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-[#111827] py-8 px-4">
+    <div className="min-h-screen bg-[#F8FAFC] text-[#111827] py-6 px-4">
       <div className="max-w-2xl mx-auto space-y-6">
-        {/* Header */}
-        <div className="flex items-center justify-between gap-4">
-          <div>
-            <Badge variant="primary" className="mb-2">
+        {/* Customer Header (no admin links) */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#E2E8F0]">
+          <div className="flex items-center gap-3">
+            <div className="px-3 py-1.5 rounded-[10px] bg-[#0B0F19] shrink-0">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="https://barber-shop.com.mx/wp-content/uploads/2023/11/cropped-LOGO_Mesa-de-trabajo-1-1.png.webp"
+                alt="Barber Shop"
+                className="h-7 w-auto object-contain brightness-0 invert"
+              />
+            </div>
+            <div>
+              <h1 className="font-headline text-2xl font-bold leading-tight">
+                {isEs ? 'Reserva tu cita en línea' : 'Book your appointment online'}
+              </h1>
+              <p className="text-xs text-[#475569]">
+                {branch.address} · {branch.openHours}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0 self-start sm:self-auto">
+            {isAuthenticated ? (
+              <Button
+                size="sm"
+                variant="secondary"
+                leftIcon={<LogOut className="w-3.5 h-3.5" />}
+                onClick={() => {
+                  logout();
+                  router.push('/login');
+                }}
+              >
+                {isEs ? 'Salir' : 'Logout'}
+              </Button>
+            ) : (
+              <Link href="/login">
+                <Button size="sm" variant="secondary">
+                  {isEs ? 'Iniciar sesión' : 'Sign in'}
+                </Button>
+              </Link>
+            )}
+          </div>
+        </div>
+
+        {/* Branch Selector (all 9 sedes) */}
+        <Card padding="md">
+          <div className="flex flex-col sm:flex-row sm:items-end gap-3">
+            <div className="flex-1">
+              <Select
+                label={isEs ? 'Elige tu sucursal (Sede)' : 'Choose your branch'}
+                value={selectedBranchId}
+                onChange={(e) => {
+                  const nextId = e.target.value;
+                  setSelectedBranchId(nextId);
+                  router.replace(`/booking/${nextId}`);
+                }}
+                options={branches.map((b) => ({
+                  value: b.id,
+                  label: `${b.name} — ${b.openHours}`,
+                }))}
+              />
+            </div>
+            <Badge variant="primary" className="self-start sm:self-center shrink-0 inline-flex items-center gap-1">
+              <Building2 className="w-3 h-3" />
               {branch.name}
             </Badge>
-            <h1 className="font-headline text-2xl font-bold">
-              {isEs ? 'Reserva tu cita en línea' : 'Book your appointment online'}
-            </h1>
-            <p className="text-xs text-[#475569] mt-1">
-              {branch.address} · {branch.openHours}
-            </p>
           </div>
-          <Link href="/" className="text-xs text-[#475569] hover:text-[#507DE9] shrink-0">
-            {isEs ? 'Panel admin' : 'Admin panel'}
-          </Link>
-        </div>
+        </Card>
 
         {/* 4-Step Wizard Indicator */}
         <div className="grid grid-cols-4 gap-2">
