@@ -27,9 +27,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'Barber Shop — Gestión Integral Multi-Sucursal',
+  title: 'BarberOS — Plataforma SaaS Multi-Sucursal',
   description:
-    'Plataforma operativa para Barber Shop México: agenda, reservas en línea, punto de venta, caja, inventario y control de personal con GPS.',
+    'BarberOS: plataforma SaaS integral para barberías multi-sucursal (agenda, reservas QR, punto de venta, caja, inventario y checador GPS).',
   manifest: '/manifest.json',
   icons: {
     icon: '/icon.svg',

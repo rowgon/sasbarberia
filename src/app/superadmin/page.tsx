@@ -107,17 +107,17 @@ const INITIAL_PLANS: PlanConfig[] = [
 const INITIAL_TENANTS: TenantRecord[] = [
   {
     id: 'tenant-1',
-    name: 'Barbería Clásica Roma',
-    owner: 'Mateo Silva',
-    email: 'admin@barberiaroma.example',
-    city: 'CDMX · Roma Norte',
-    plan: 'pro',
+    name: 'Barber Shop',
+    owner: 'Dueño Barber Shop',
+    email: 'owner@barberos.app',
+    city: 'CDMX · 9 Sucursales',
+    plan: 'premium',
     status: 'active',
-    branchesCount: 2,
-    employeesCount: 8,
-    monthlyFee: 1199,
-    appointmentsMonth: 412,
-    createdAt: '2026-04-12',
+    branchesCount: 9,
+    employeesCount: 18,
+    monthlyFee: 2499,
+    appointmentsMonth: 640,
+    createdAt: '2026-01-10',
   },
   {
     id: 'tenant-2',
@@ -668,7 +668,7 @@ export default function SuperadminPage() {
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="font-display text-base font-bold tracking-tight">Barber Shop</span>
+              <span className="font-display text-base font-bold tracking-tight">BarberOS</span>
               <Badge variant="primary">SUPERADMIN SAAS</Badge>
             </div>
             <p className="text-[11px] text-[#475569]">
