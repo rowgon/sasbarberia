@@ -1,13 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { DEFAULT_ENABLED_MODULES, type SaaSModuleId } from '@/lib/modules';
 import {
-  CLIENT_BARBERS,
   CLIENT_BRANCHES,
-  CLIENT_CUSTOMERS,
-  CLIENT_PRODUCTS,
-  CLIENT_SERVICES,
-  buildInitialAppointments,
-  buildInitialAttendance,
 } from '@/data/clientSeed';
 import type {
   Appointment,
@@ -639,6 +634,8 @@ class ServerDB {
       createdAt: '2026-06-03',
     },
   ];
+
+  enabledModules: Record<SaaSModuleId, boolean> = { ...DEFAULT_ENABLED_MODULES };
 }
 
 const DB_FILE_PATH = path.join(process.cwd(), '.data', 'barberos-db.json');

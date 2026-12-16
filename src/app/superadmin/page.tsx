@@ -16,15 +16,18 @@ import {
   Search,
   Settings2,
   ShieldCheck,
+  SlidersHorizontal,
   Users,
 } from 'lucide-react';
+import { useBarberOS } from '@/context/BarberOSContext';
 import { useLocale } from '@/i18n/LocaleContext';
+import { DEFAULT_ENABLED_MODULES, SAAS_MODULES, type SaaSModuleId } from '@/lib/modules';
 import { Badge, Button, Card, DataTable, Input, KpiCard, Modal, Select } from '@/components/ui';
 import type { DataTableColumn } from '@/components/ui';
 
 type PlanTier = 'basic' | 'pro' | 'premium';
 type TenantStatus = 'active' | 'trial' | 'suspended';
-type SuperadminTab = 'tenants' | 'billing' | 'plans' | 'audit';
+type SuperadminTab = 'tenants' | 'modules' | 'billing' | 'plans' | 'audit';
 
 interface TenantRecord {
   id: string;
@@ -249,6 +252,7 @@ const INITIAL_AUDIT: AuditEntry[] = [
 
 export default function SuperadminPage() {
   const { locale, setLocale, formatCurrency } = useLocale();
+  const { enabledModules, toggleModule, setAllModules } = useBarberOS();
   const isEs = locale === 'es';
 
   const [activeTab, setActiveTab] = useState<SuperadminTab>('tenants');
@@ -723,6 +727,7 @@ export default function SuperadminPage() {
           {(
             [
               { id: 'tenants', icon: Building2, es: 'Barberías (Tenants)', en: 'Barbershops (Tenants)' },
+              { id: 'modules', icon: SlidersHorizontal, es: 'Módulos del SaaS', en: 'SaaS Modules' },
               { id: 'billing', icon: Receipt, es: 'Facturación y Cobros', en: 'Billing & Invoices' },
               { id: 'plans', icon: Layers, es: 'Planes y Límites', en: 'Plans & Limits' },
               { id: 'audit', icon: FileText, es: 'Auditoría y Sistema', en: 'Audit & System' },
@@ -990,6 +995,140 @@ export default function SuperadminPage() {
                 {isEs ? 'Guardar parámetros' : 'Save parameters'}
               </Button>
             </Card>
+          </div>
+        )}
+
+        {/* Tab 5: SaaS Modules Feature Flags */}
+        {activeTab === 'modules' && (
+          <div className="space-y-4">
+            <Card padding="md" className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 className="font-title text-base font-semibold">
+                  {isEs ? 'Control de Módulos del SaaS' : 'SaaS Modules Control'}
+                </h2>
+                <p className="text-xs text-[#475569]">
+                  {isEs
+                    ? 'Habilita o deshabilita módulos en tiempo real para el panel de las barberías.'
+                    : 'Enable or disable barbershop modules in real time.'}
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => {
+                    setAllModules({ ...DEFAULT_ENABLED_MODULES });
+                    appendAudit('Todos los módulos habilitados', 'Plataforma SaaS', 'info');
+                    setNotice(isEs ? 'Todos los módulos habilitados.' : 'All modules enabled.');
+                  }}
+                >
+                  {isEs ? 'Habilitar todos' : 'Enable all'}
+                </Button>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => {
+                    const essentialOnly: Record<SaaSModuleId, boolean> = {
+                      dashboard: true,
+                      agenda: true,
+                      clientes: true,
+                      servicios: true,
+                      pos: true,
+                      caja: true,
+                      inventario: false,
+                      personal: true,
+                      kiosco: false,
+                      reportes: false,
+                      configuracion: true,
+                      barbero: true,
+                      booking: true,
+                    };
+                    setAllModules(essentialOnly);
+                    appendAudit('Perfil de módulos esenciales activado', 'Plataforma SaaS', 'warning');
+                    setNotice(isEs ? 'Solo módulos esenciales activos.' : 'Essential modules only.');
+                  }}
+                >
+                  {isEs ? 'Solo esenciales' : 'Essentials only'}
+                </Button>
+              </div>
+            </Card>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+              {SAAS_MODULES.map((mod) => {
+                const isEnabled = enabledModules[mod.id] !== false;
+                return (
+                  <Card key={mod.id} padding="md" className="flex flex-col justify-between gap-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <h3 className="font-title text-sm font-semibold text-[#111827]">
+                            {isEs ? mod.nameEs : mod.nameEn}
+                          </h3>
+                          <Badge variant={isEnabled ? 'success' : 'neutral'} dot>
+                            {isEnabled
+                              ? isEs
+                                ? 'Activo'
+                                : 'Enabled'
+                              : isEs
+                              ? 'Desactivado'
+                              : 'Disabled'}
+                          </Badge>
+                        </div>
+                        <p className="text-[11px] font-mono text-[#507DE9] mt-0.5">{mod.href}</p>
+                        <p className="text-xs text-[#475569] mt-1.5">
+                          {isEs ? mod.descEs : mod.descEn}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between pt-3 border-t border-[#E2E8F0]">
+                      <span className="text-[11px] uppercase tracking-wider text-[#475569] font-semibold">
+                        {mod.category}
+                      </span>
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={isEnabled}
+                        onClick={() => {
+                          const nextVal = !isEnabled;
+                          toggleModule(mod.id, nextVal);
+                          appendAudit(
+                            `${nextVal ? 'Módulo habilitado' : 'Módulo deshabilitado'}: ${mod.nameEs}`,
+                            mod.href,
+                            nextVal ? 'info' : 'warning'
+                          );
+                          setNotice(
+                            `${isEs ? mod.nameEs : mod.nameEn}: ${
+                              nextVal
+                                ? isEs
+                                  ? 'Habilitado'
+                                  : 'Enabled'
+                                : isEs
+                                ? 'Deshabilitado'
+                                : 'Disabled'
+                            }`
+                          );
+                        }}
+                        className={[
+                          'px-3 py-1.5 rounded-[8px] text-xs font-semibold transition-colors cursor-pointer',
+                          isEnabled
+                            ? 'bg-[#ECFDF5] text-[#16A34A] border border-[#16A34A]/40 hover:bg-[#FEF2F2] hover:text-[#DC2626] hover:border-[#DC2626]/40'
+                            : 'bg-[#F1F5F9] text-[#475569] border border-[#E2E8F0] hover:bg-[#507DE9] hover:text-white',
+                        ].join(' ')}
+                      >
+                        {isEnabled
+                          ? isEs
+                            ? 'Deshabilitar'
+                            : 'Disable'
+                          : isEs
+                          ? 'Habilitar'
+                          : 'Enable'}
+                      </button>
+                    </div>
+                  </Card>
+                );
+              })}
+            </div>
           </div>
         )}
       </main>

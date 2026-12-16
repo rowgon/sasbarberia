@@ -21,6 +21,7 @@ import { useLocale } from '@/i18n/LocaleContext';
 import type { TranslationKey } from '@/i18n/translations';
 import { useAuth } from '@/context/AuthContext';
 import { useBarberOS } from '@/context/BarberOSContext';
+import { getModuleForPathname } from '@/lib/modules';
 import { AppHeader } from './AppHeader';
 
 interface NavItem {
@@ -54,9 +55,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const { locale, t, formatCurrency } = useLocale();
   const { user, canAccess } = useAuth();
   const {
-    activeBranch,
     cashRegister,
+    enabledModules,
   } = useBarberOS();
+
+  const currentModuleId = getModuleForPathname(pathname);
+  const isCurrentModuleDisabled =
+    currentModuleId !== null &&
+    enabledModules[currentModuleId] === false &&
+    user?.role !== 'superadmin';
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -119,7 +126,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
         {/* Navigation List */}
         <nav className="flex-1 overflow-y-auto py-4 px-3 flex flex-col gap-1">
-          {NAV_ITEMS.filter((item) => !user || canAccess(item.href)).map((item) => {
+          {NAV_ITEMS.filter((item) => {
+            if (user && !canAccess(item.href)) return false;
+            const modId = getModuleForPathname(item.href);
+            if (modId && enabledModules[modId] === false) return false;
+            return true;
+          }).map((item) => {
             const active = isRouteActive(item.href);
             const Icon = item.icon;
             return (
@@ -201,7 +213,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <AppHeader onOpenMobileMenu={() => setMobileMenuOpen(true)} />
 
         {/* Main Workspace */}
-        <main className="flex-1 p-4 md:p-6 lg:p-8">{children}</main>
+        <main className="flex-1 p-4 md:p-6 lg:p-8">
+          {isCurrentModuleDisabled ? (
+            <div className="max-w-lg mx-auto mt-12 p-6 rounded-[14px] bg-[#FFFFFF] border border-[#E2E8F0] text-center space-y-2">
+              <h2 className="font-headline text-xl font-bold text-[#111827]">
+                {locale === 'es' ? 'Módulo deshabilitado' : 'Module disabled'}
+              </h2>
+              <p className="text-sm text-[#475569]">
+                {locale === 'es'
+                  ? 'Este módulo ha sido desactivado temporalmente desde la consola de Superadmin.'
+                  : 'This module has been disabled from the Superadmin console.'}
+              </p>
+            </div>
+          ) : (
+            children
+          )}
+        </main>
       </div>
     </div>
   );

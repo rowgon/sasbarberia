@@ -20,6 +20,10 @@ import type {
 } from '@/types/barberos';
 
 import {
+  DEFAULT_ENABLED_MODULES,
+  type SaaSModuleId,
+} from '@/lib/modules';
+import {
   CLIENT_BARBERS,
   CLIENT_BRANCHES,
   CLIENT_CUSTOMERS,
@@ -35,6 +39,7 @@ const STORAGE_KEY = 'barbershop-mx:v2:state';
 type PersistedState = {
   branches: Branch[];
   activeBranchId: BranchId;
+  enabledModules: Record<SaaSModuleId, boolean>;
   barbers: Barber[];
   services: Service[];
   products: Product[];
@@ -581,6 +586,10 @@ interface BarberOSContextValue {
   unreadNotificationsCount: number;
   markNotificationRead: (id: string) => void;
   markAllNotificationsRead: () => void;
+
+  enabledModules: Record<SaaSModuleId, boolean>;
+  toggleModule: (id: SaaSModuleId, enabled: boolean) => void;
+  setAllModules: (next: Record<SaaSModuleId, boolean>) => void;
 }
 
 const BarberOSContext = createContext<BarberOSContextValue | undefined>(undefined);
@@ -619,12 +628,27 @@ export function BarberOSProvider({ children }: { children: React.ReactNode }) {
   const [notifications, setNotifications] = useState<NotificationItem[]>(
     persisted.notifications ?? INITIAL_NOTIFICATIONS
   );
+  const [enabledModules, setEnabledModules] = useState<Record<SaaSModuleId, boolean>>(
+    persisted.enabledModules ?? DEFAULT_ENABLED_MODULES
+  );
+
+  useEffect(() => {
+    fetch('/api/modules')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: Record<SaaSModuleId, boolean> | null) => {
+        if (data && typeof data === 'object') {
+          setEnabledModules((prev) => ({ ...prev, ...data }));
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const state: PersistedState = {
       branches,
       activeBranchId,
+      enabledModules,
       barbers,
       services,
       products,
@@ -639,6 +663,7 @@ export function BarberOSProvider({ children }: { children: React.ReactNode }) {
   }, [
     branches,
     activeBranchId,
+    enabledModules,
     barbers,
     services,
     products,
@@ -934,6 +959,27 @@ export function BarberOSProvider({ children }: { children: React.ReactNode }) {
     setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
   }, []);
 
+  const toggleModule = useCallback((id: SaaSModuleId, enabled: boolean) => {
+    setEnabledModules((prev) => {
+      const next = { ...prev, [id]: enabled };
+      fetch('/api/modules', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ [id]: enabled }),
+      }).catch(() => {});
+      return next;
+    });
+  }, []);
+
+  const setAllModules = useCallback((next: Record<SaaSModuleId, boolean>) => {
+    setEnabledModules(next);
+    fetch('/api/modules', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(next),
+    }).catch(() => {});
+  }, []);
+
   const unreadNotificationsCount = useMemo(
     () => notifications.filter((n) => !n.read).length,
     [notifications]
@@ -977,6 +1023,9 @@ export function BarberOSProvider({ children }: { children: React.ReactNode }) {
       unreadNotificationsCount,
       markNotificationRead,
       markAllNotificationsRead,
+      enabledModules,
+      toggleModule,
+      setAllModules,
     }),
     [
       branches,
@@ -1014,6 +1063,9 @@ export function BarberOSProvider({ children }: { children: React.ReactNode }) {
       unreadNotificationsCount,
       markNotificationRead,
       markAllNotificationsRead,
+      enabledModules,
+      toggleModule,
+      setAllModules,
     ]
   );
 
