@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Mail, Lock, AlertCircle, ShieldCheck, Building2, Scissors, User as UserIcon } from 'lucide-react';
+import { Mail, Lock, AlertCircle, Building2, Scissors, User as UserIcon } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useLocale } from '@/i18n/LocaleContext';
 import { getHomeRouteForRole, type UserRole } from '@/types/auth';
@@ -19,16 +19,6 @@ const QUICK_ROLES: Array<{
   password: string;
   icon: React.ComponentType<{ className?: string }>;
 }> = [
-  {
-    role: 'superadmin',
-    labelEs: 'Superadmin SaaS',
-    labelEn: 'SaaS Superadmin',
-    descEs: 'Consola global de barberías, planes y cobros',
-    descEn: 'Global barbershop tenants, plans & billing',
-    email: 'superadmin@barberos.app',
-    password: 'admin123',
-    icon: ShieldCheck,
-  },
   {
     role: 'owner',
     labelEs: 'Dueño / Admin',
