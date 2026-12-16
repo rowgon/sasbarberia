@@ -33,6 +33,7 @@ export interface TenantRecord {
   monthlyFee: number;
   appointmentsMonth: number;
   createdAt: string;
+  enabledModules?: Record<SaaSModuleId, boolean>;
 }
 
 const TODAY_ISO = new Date().toISOString().slice(0, 10);
@@ -667,6 +668,10 @@ export function getDB(): ServerDB {
     } catch {
       // Use default seed if disk snapshot is unreadable
     }
+    fresh.tenants = fresh.tenants.map((t) => ({
+      ...t,
+      enabledModules: { ...DEFAULT_ENABLED_MODULES, ...(t.enabledModules ?? {}) },
+    }));
     dbInstance = fresh;
   }
   return dbInstance;

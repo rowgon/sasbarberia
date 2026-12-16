@@ -633,7 +633,21 @@ export function BarberOSProvider({ children }: { children: React.ReactNode }) {
   );
 
   useEffect(() => {
-    fetch('/api/modules')
+    let tenantParam = '';
+    if (typeof window !== 'undefined') {
+      try {
+        const rawAuth = window.localStorage.getItem('barberos:auth');
+        if (rawAuth) {
+          const parsedAuth = JSON.parse(rawAuth) as { tenantId?: string };
+          if (parsedAuth?.tenantId) {
+            tenantParam = `?tenantId=${encodeURIComponent(parsedAuth.tenantId)}`;
+          }
+        }
+      } catch {
+        // Ignore malformed auth storage
+      }
+    }
+    fetch(`/api/modules${tenantParam}`)
       .then((res) => (res.ok ? res.json() : null))
       .then((data: Record<SaaSModuleId, boolean> | null) => {
         if (data && typeof data === 'object') {

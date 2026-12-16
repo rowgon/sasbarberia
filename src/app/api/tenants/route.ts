@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getDB, saveDB, type TenantPlanTier, type TenantRecord, type TenantStatus } from '@/lib/db';
+import { DEFAULT_ENABLED_MODULES, type SaaSModuleId } from '@/lib/modules';
 
 const PLAN_PRICES: Record<TenantPlanTier, number> = {
   basic: 499,
@@ -13,12 +14,14 @@ interface CreateTenantBody {
   email?: string;
   city?: string;
   plan?: TenantPlanTier;
+  enabledModules?: Partial<Record<SaaSModuleId, boolean>>;
 }
 
 interface UpdateTenantBody {
   id: string;
   plan?: TenantPlanTier;
   status?: TenantStatus;
+  enabledModules?: Partial<Record<SaaSModuleId, boolean>>;
 }
 
 export async function GET() {
@@ -47,6 +50,7 @@ export async function POST(req: Request) {
     monthlyFee: PLAN_PRICES[plan],
     appointmentsMonth: 0,
     createdAt: new Date().toISOString().slice(0, 10),
+    enabledModules: { ...DEFAULT_ENABLED_MODULES, ...(body.enabledModules ?? {}) },
   };
 
   db.tenants.unshift(created);
@@ -70,6 +74,11 @@ export async function PATCH(req: Request) {
     plan: nextPlan,
     status: nextStatus,
     monthlyFee: nextStatus === 'active' ? PLAN_PRICES[nextPlan] : 0,
+    enabledModules: {
+      ...DEFAULT_ENABLED_MODULES,
+      ...(current.enabledModules ?? {}),
+      ...(body.enabledModules ?? {}),
+    },
   };
 
   db.tenants[idx] = updated;

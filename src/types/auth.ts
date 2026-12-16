@@ -37,6 +37,7 @@ const DEMO_USERS: DemoUser[] = [
     name: 'Dueño Barber Shop',
     role: 'owner',
     branchId: 'recreo',
+    tenantId: 'tenant-1',
   },
   {
     id: 'user-3',
@@ -46,6 +47,7 @@ const DEMO_USERS: DemoUser[] = [
     role: 'barber',
     branchId: 'recreo',
     barberId: 'barber-mateo',
+    tenantId: 'tenant-1',
   },
   {
     id: 'user-3b',
@@ -55,6 +57,7 @@ const DEMO_USERS: DemoUser[] = [
     role: 'barber',
     branchId: 'recreo',
     barberId: 'barber-mateo',
+    tenantId: 'tenant-1',
   },
   {
     id: 'user-3c',
@@ -81,6 +84,7 @@ const DEMO_USERS: DemoUser[] = [
     name: 'Fernando Reyes',
     role: 'customer',
     branchId: 'recreo',
+    tenantId: 'tenant-1',
   },
 ];
 

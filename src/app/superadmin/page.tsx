@@ -42,6 +42,7 @@ interface TenantRecord {
   monthlyFee: number;
   appointmentsMonth: number;
   createdAt: string;
+  enabledModules?: Record<SaaSModuleId, boolean>;
 }
 
 interface InvoiceRecord {
@@ -285,6 +286,7 @@ export default function SuperadminPage() {
   const [planFilter, setPlanFilter] = useState<'all' | PlanTier>('all');
   const [statusFilter, setStatusFilter] = useState<'all' | TenantStatus>('all');
   const [selectedTenant, setSelectedTenant] = useState<TenantRecord | null>(null);
+  const [selectedModuleScope, setSelectedModuleScope] = useState<string>('global');
 
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [newName, setNewName] = useState('');
@@ -430,6 +432,7 @@ export default function SuperadminPage() {
         monthlyFee: planPriceMap[newPlan],
         appointmentsMonth: 0,
         createdAt: new Date().toISOString().slice(0, 10),
+        enabledModules: { ...DEFAULT_ENABLED_MODULES },
       };
     }
     setTenants((prev) => [created!, ...prev]);
@@ -440,6 +443,54 @@ export default function SuperadminPage() {
     setNewCity('');
     setIsCreateModalOpen(false);
     setNotice(isEs ? `Barbería "${created.name}" creada.` : `Barbershop "${created.name}" created.`);
+  };
+
+  const selectedScopeTenant = useMemo(
+    () => (selectedModuleScope === 'global' ? null : tenants.find((t) => t.id === selectedModuleScope) ?? null),
+    [selectedModuleScope, tenants]
+  );
+
+  const activeScopeModules: Record<SaaSModuleId, boolean> = useMemo(() => {
+    if (!selectedScopeTenant) return enabledModules;
+    return {
+      ...DEFAULT_ENABLED_MODULES,
+      ...(selectedScopeTenant.enabledModules ?? {}),
+    };
+  }, [selectedScopeTenant, enabledModules]);
+
+  const updateScopeModule = async (modId: SaaSModuleId, nextVal: boolean) => {
+    if (!selectedScopeTenant) {
+      toggleModule(modId, nextVal);
+      return;
+    }
+    const nextModules: Record<SaaSModuleId, boolean> = {
+      ...DEFAULT_ENABLED_MODULES,
+      ...(selectedScopeTenant.enabledModules ?? {}),
+      [modId]: nextVal,
+    };
+    setTenants((prev) =>
+      prev.map((t) => (t.id === selectedScopeTenant.id ? { ...t, enabledModules: nextModules } : t))
+    );
+    await fetch('/api/tenants', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: selectedScopeTenant.id, enabledModules: { [modId]: nextVal } }),
+    }).catch(() => {});
+  };
+
+  const setScopeAllModules = async (nextModules: Record<SaaSModuleId, boolean>) => {
+    if (!selectedScopeTenant) {
+      setAllModules(nextModules);
+      return;
+    }
+    setTenants((prev) =>
+      prev.map((t) => (t.id === selectedScopeTenant.id ? { ...t, enabledModules: nextModules } : t))
+    );
+    await fetch('/api/tenants', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: selectedScopeTenant.id, enabledModules: nextModules }),
+    }).catch(() => {});
   };
 
   const markInvoicePaid = (inv: InvoiceRecord) => {
@@ -526,6 +577,16 @@ export default function SuperadminPage() {
       align: 'right',
       render: (row) => (
         <div className="inline-flex items-center gap-1.5">
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => {
+              setSelectedModuleScope(row.id);
+              setActiveTab('modules');
+            }}
+          >
+            {isEs ? 'Módulos' : 'Modules'}
+          </Button>
           <Button size="sm" variant="ghost" onClick={() => setSelectedTenant(row)}>
             {isEs ? 'Detalle' : 'Details'}
           </Button>
@@ -1001,25 +1062,54 @@ export default function SuperadminPage() {
         {/* Tab 5: SaaS Modules Feature Flags */}
         {activeTab === 'modules' && (
           <div className="space-y-4">
-            <Card padding="md" className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <Card padding="md" className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
               <div>
                 <h2 className="font-title text-base font-semibold">
-                  {isEs ? 'Control de Módulos del SaaS' : 'SaaS Modules Control'}
+                  {selectedScopeTenant
+                    ? `${isEs ? 'Módulos de' : 'Modules for'} ${selectedScopeTenant.name}`
+                    : isEs
+                    ? 'Control Global de Módulos del SaaS'
+                    : 'Global SaaS Modules Control'}
                 </h2>
                 <p className="text-xs text-[#475569]">
-                  {isEs
-                    ? 'Habilita o deshabilita módulos en tiempo real para el panel de las barberías.'
-                    : 'Enable or disable barbershop modules in real time.'}
+                  {selectedScopeTenant
+                    ? isEs
+                      ? `Personaliza qué módulos tiene activos esta barbería, independiente de su plan (${selectedScopeTenant.plan.toUpperCase()}).`
+                      : `Customize active modules for this barbershop, independent of its plan (${selectedScopeTenant.plan.toUpperCase()}).`
+                    : isEs
+                    ? 'Control global de plataforma o selecciona una barbería específica para configurar sus módulos independientes del plan.'
+                    : 'Global platform control or select a specific barbershop to configure modules independently of its plan.'}
                 </p>
               </div>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <Select
+                  aria-label={isEs ? 'Seleccionar cliente o alcance global' : 'Select client or global scope'}
+                  value={selectedModuleScope}
+                  onChange={(e) => setSelectedModuleScope(e.target.value)}
+                  options={[
+                    {
+                      value: 'global',
+                      label: isEs ? '🌐 Plataforma Global (todos)' : '🌐 Global Platform (all)',
+                    },
+                    ...tenants.map((t) => ({
+                      value: t.id,
+                      label: `💈 ${t.name} (${t.plan.toUpperCase()})`,
+                    })),
+                  ]}
+                  className="w-64"
+                />
                 <Button
                   size="sm"
                   variant="secondary"
                   onClick={() => {
-                    setAllModules({ ...DEFAULT_ENABLED_MODULES });
-                    appendAudit('Todos los módulos habilitados', 'Plataforma SaaS', 'info');
-                    setNotice(isEs ? 'Todos los módulos habilitados.' : 'All modules enabled.');
+                    void setScopeAllModules({ ...DEFAULT_ENABLED_MODULES });
+                    const targetLabel = selectedScopeTenant ? selectedScopeTenant.name : 'Plataforma SaaS';
+                    appendAudit('Todos los módulos habilitados', targetLabel, 'info');
+                    setNotice(
+                      isEs
+                        ? `Todos los módulos habilitados para ${targetLabel}.`
+                        : `All modules enabled for ${targetLabel}.`
+                    );
                   }}
                 >
                   {isEs ? 'Habilitar todos' : 'Enable all'}
@@ -1043,9 +1133,14 @@ export default function SuperadminPage() {
                       barbero: true,
                       booking: true,
                     };
-                    setAllModules(essentialOnly);
-                    appendAudit('Perfil de módulos esenciales activado', 'Plataforma SaaS', 'warning');
-                    setNotice(isEs ? 'Solo módulos esenciales activos.' : 'Essential modules only.');
+                    void setScopeAllModules(essentialOnly);
+                    const targetLabel = selectedScopeTenant ? selectedScopeTenant.name : 'Plataforma SaaS';
+                    appendAudit('Perfil de módulos esenciales activado', targetLabel, 'warning');
+                    setNotice(
+                      isEs
+                        ? `Solo módulos esenciales activos para ${targetLabel}.`
+                        : `Essential modules only for ${targetLabel}.`
+                    );
                   }}
                 >
                   {isEs ? 'Solo esenciales' : 'Essentials only'}
@@ -1055,7 +1150,7 @@ export default function SuperadminPage() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
               {SAAS_MODULES.map((mod) => {
-                const isEnabled = enabledModules[mod.id] !== false;
+                const isEnabled = activeScopeModules[mod.id] !== false;
                 return (
                   <Card key={mod.id} padding="md" className="flex flex-col justify-between gap-4">
                     <div className="flex items-start justify-between gap-3">
@@ -1091,14 +1186,15 @@ export default function SuperadminPage() {
                         aria-checked={isEnabled}
                         onClick={() => {
                           const nextVal = !isEnabled;
-                          toggleModule(mod.id, nextVal);
+                          void updateScopeModule(mod.id, nextVal);
+                          const targetLabel = selectedScopeTenant ? selectedScopeTenant.name : mod.href;
                           appendAudit(
                             `${nextVal ? 'Módulo habilitado' : 'Módulo deshabilitado'}: ${mod.nameEs}`,
-                            mod.href,
+                            targetLabel,
                             nextVal ? 'info' : 'warning'
                           );
                           setNotice(
-                            `${isEs ? mod.nameEs : mod.nameEn}: ${
+                            `${selectedScopeTenant ? `${selectedScopeTenant.name} · ` : ''}${isEs ? mod.nameEs : mod.nameEn}: ${
                               nextVal
                                 ? isEs
                                   ? 'Habilitado'
@@ -1160,12 +1256,25 @@ export default function SuperadminPage() {
                 <p className="font-medium tabular-nums">{selectedTenant.createdAt}</p>
               </div>
             </div>
-            <div className="flex justify-between items-center pt-2">
-              <Link href="/">
-                <Button variant="secondary" size="sm" rightIcon={<ExternalLink className="w-3.5 h-3.5" />}>
-                  {isEs ? 'Abrir panel del cliente' : 'Open tenant panel'}
+            <div className="flex justify-between items-center pt-2 gap-2">
+              <div className="flex items-center gap-2">
+                <Link href="/">
+                  <Button variant="secondary" size="sm" rightIcon={<ExternalLink className="w-3.5 h-3.5" />}>
+                    {isEs ? 'Abrir panel del cliente' : 'Open tenant panel'}
+                  </Button>
+                </Link>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    setSelectedModuleScope(selectedTenant.id);
+                    setSelectedTenant(null);
+                    setActiveTab('modules');
+                  }}
+                >
+                  {isEs ? 'Configurar módulos' : 'Configure modules'}
                 </Button>
-              </Link>
+              </div>
               <Button size="sm" onClick={() => setSelectedTenant(null)}>
                 {isEs ? 'Cerrar' : 'Close'}
               </Button>
