@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import QRCode from 'qrcode';
 import { Check, Copy, Download, ExternalLink, QrCode } from 'lucide-react';
 import { Modal } from './Modal';
@@ -27,14 +27,16 @@ export function QrBookingModal({
   const { locale } = useLocale();
   const isEs = locale === 'es';
   const [qrDataUrl, setQrDataUrl] = useState<string>('');
-  const [fullUrl, setFullUrl] = useState<string>(bookingPath);
   const [copied, setCopied] = useState(false);
+
+  const fullUrl = useMemo(() => {
+    if (typeof window === 'undefined') return bookingPath;
+    return `${window.location.origin}${bookingPath}`;
+  }, [bookingPath]);
 
   useEffect(() => {
     if (!open || typeof window === 'undefined') return;
-    const url = `${window.location.origin}${bookingPath}`;
-    setFullUrl(url);
-    QRCode.toDataURL(url, {
+    QRCode.toDataURL(fullUrl, {
       width: 512,
       margin: 2,
       color: {
@@ -44,7 +46,7 @@ export function QrBookingModal({
     })
       .then((dataUrl) => setQrDataUrl(dataUrl))
       .catch(() => setQrDataUrl(''));
-  }, [open, bookingPath]);
+  }, [open, fullUrl]);
 
   const handleCopy = async () => {
     try {

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import {
   Building2,
   CheckCircle2,
@@ -42,9 +42,7 @@ export default function ConfiguracionPage() {
 
   const [branchEdits, setBranchEdits] = useState<
     Record<BranchId, { name: string; address: string; phone: string; openHours: string }>
-  >({});
-
-  useEffect(() => {
+  >(() => {
     const next: Record<BranchId, { name: string; address: string; phone: string; openHours: string }> = {};
     for (const b of branches) {
       next[b.id] = {
@@ -54,8 +52,8 @@ export default function ConfiguracionPage() {
         openHours: b.openHours,
       };
     }
-    setBranchEdits(next);
-  }, [branches]);
+    return next;
+  });
 
   const [isBranchModalOpen, setIsBranchModalOpen] = useState(false);
   const [qrBranch, setQrBranch] = useState<Branch | null>(null);

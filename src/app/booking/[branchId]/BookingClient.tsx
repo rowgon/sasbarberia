@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import {
@@ -53,7 +53,7 @@ export function BookingClient() {
   const [step, setStep] = useState<WizardStep>(1);
   const [formServiceId, setFormServiceId] = useState('');
   const [formBarberId, setFormBarberId] = useState('');
-  const [formDate, setFormDate] = useState('');
+  const [formDate, setFormDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [formTime, setFormTime] = useState('');
   const [formCustomerName, setFormCustomerName] = useState('');
   const [formCustomerPhone, setFormCustomerPhone] = useState('');
@@ -71,59 +71,47 @@ export function BookingClient() {
     price: number;
   } | null>(null);
 
-  useEffect(() => {
-    setFormDate(new Date().toISOString().slice(0, 10));
-  }, []);
-
   const branchServices = useMemo(() => services.filter((s) => s.active), [services]);
   const branchBarbers = useMemo(() => {
     const assigned = barbers.filter((b) => b.branchId === branchId);
     return assigned.length > 0 ? assigned : barbers;
   }, [barbers, branchId]);
 
-  useEffect(() => {
-    if (branchServices.length > 0 && !formServiceId) {
-      setFormServiceId(branchServices[0].id);
-    }
-  }, [branchServices, formServiceId]);
+  const effectiveServiceId = formServiceId || branchServices[0]?.id || '';
 
-  useEffect(() => {
+  const effectiveBarberId = useMemo(() => {
+    if (formBarberId && branchBarbers.some((b) => b.id === formBarberId)) {
+      return formBarberId;
+    }
     if (barberParam && branchBarbers.some((b) => b.id === barberParam)) {
-      setFormBarberId(barberParam);
-      return;
+      return barberParam;
     }
-    if (branchBarbers.length > 0 && !branchBarbers.some((b) => b.id === formBarberId)) {
-      setFormBarberId(branchBarbers[0].id);
-    }
-  }, [branchBarbers, formBarberId, barberParam]);
+    return branchBarbers[0]?.id ?? '';
+  }, [formBarberId, barberParam, branchBarbers]);
 
   const selectedService = useMemo(
-    () => branchServices.find((s) => s.id === formServiceId),
-    [branchServices, formServiceId]
+    () => branchServices.find((s) => s.id === effectiveServiceId),
+    [branchServices, effectiveServiceId]
   );
 
   const selectedBarber = useMemo(
-    () => branchBarbers.find((b) => b.id === formBarberId),
-    [branchBarbers, formBarberId]
+    () => branchBarbers.find((b) => b.id === effectiveBarberId),
+    [branchBarbers, effectiveBarberId]
   );
 
   const availableTimes = useMemo(() => {
-    if (!formBarberId || !formDate) return [];
+    if (!effectiveBarberId || !formDate) return [];
     return getAvailableTimeSlots(appointments, {
       branchId,
-      barberId: formBarberId,
+      barberId: effectiveBarberId,
       date: formDate,
       durationMin: selectedService?.durationMin ?? 30,
     });
-  }, [appointments, branchId, formBarberId, formDate, selectedService]);
+  }, [appointments, branchId, effectiveBarberId, formDate, selectedService]);
 
-  useEffect(() => {
-    if (availableTimes.length > 0 && !availableTimes.includes(formTime)) {
-      setFormTime(availableTimes[0]);
-    } else if (availableTimes.length === 0) {
-      setFormTime('');
-    }
-  }, [availableTimes, formTime]);
+  const effectiveTime = availableTimes.includes(formTime)
+    ? formTime
+    : (availableTimes[0] ?? '');
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -134,7 +122,7 @@ export function BookingClient() {
       !selectedBarber ||
       !selectedService ||
       !formDate ||
-      !formTime
+      !effectiveTime
     ) {
       setFormError(
         isEs
@@ -148,7 +136,7 @@ export function BookingClient() {
     const created = addAppointment({
       branchId,
       date: formDate,
-      time: formTime,
+      time: effectiveTime,
       customerId: '',
       customerName: formCustomerName.trim(),
       barberId: selectedBarber.id,
@@ -167,7 +155,7 @@ export function BookingClient() {
       serviceName: isEs ? selectedService.name : selectedService.nameEn,
       barberName: selectedBarber.name,
       date: formDate,
-      time: formTime,
+      time: effectiveTime,
       price: selectedService.price,
     });
     setIsSubmitting(false);
@@ -389,7 +377,7 @@ export function BookingClient() {
             {step === 1 && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {branchServices.map((svc) => {
-                  const selected = svc.id === formServiceId;
+                  const selected = svc.id === effectiveServiceId;
                   return (
                     <button
                       key={svc.id}
@@ -423,7 +411,7 @@ export function BookingClient() {
             {step === 2 && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {branchBarbers.map((barber) => {
-                  const selected = barber.id === formBarberId;
+                  const selected = barber.id === effectiveBarberId;
                   return (
                     <button
                       key={barber.id}
@@ -475,7 +463,7 @@ export function BookingClient() {
                   ) : (
                     <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
                       {availableTimes.map((slot) => {
-                        const active = formTime === slot;
+                        const active = effectiveTime === slot;
                         return (
                           <button
                             key={slot}
@@ -547,7 +535,7 @@ export function BookingClient() {
               {step < 4 ? (
                 <Button
                   type="button"
-                  disabled={step === 3 && !formTime}
+                  disabled={step === 3 && !effectiveTime}
                   rightIcon={<ChevronRight className="w-4 h-4" />}
                   onClick={() => setStep((s) => (s < 4 ? ((s + 1) as WizardStep) : s))}
                 >
@@ -557,7 +545,7 @@ export function BookingClient() {
                 <Button
                   type="submit"
                   form="booking-confirm-form"
-                  disabled={isSubmitting || !formTime}
+                  disabled={isSubmitting || !effectiveTime}
                   leftIcon={<CheckCircle2 className="w-4 h-4" />}
                 >
                   {isEs ? 'Confirmar cita' : 'Confirm booking'}
