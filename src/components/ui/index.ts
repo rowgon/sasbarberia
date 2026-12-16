@@ -21,3 +21,4 @@ export {
   type Toast,
   type ToastType,
 } from './Toast';
+export { QrBookingModal } from './QrBookingModal';

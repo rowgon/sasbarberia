@@ -7,6 +7,7 @@ import {
   DollarSign,
   Eye,
   Plus,
+  QrCode,
   Scissors,
   Trash2,
   Users,
@@ -24,6 +25,7 @@ import {
   Input,
   KpiCard,
   Modal,
+  QrBookingModal,
   Select,
   type BadgeVariant,
   type DataTableColumn,
@@ -98,6 +100,7 @@ export default function PersonalPage() {
   const [settleBanner, setSettleBanner] = useState<string | null>(null);
 
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [qrBarber, setQrBarber] = useState<Barber | null>(null);
   const [newName, setNewName] = useState('');
   const [newRole, setNewRole] = useState('Barbero Senior');
   const [newBranchId, setNewBranchId] = useState<BranchId>('recreo');
@@ -301,6 +304,14 @@ export default function PersonalPage() {
       align: 'right',
       render: (row) => (
         <div className="inline-flex items-center gap-2">
+          <Button
+            size="sm"
+            variant="secondary"
+            leftIcon={<QrCode className="w-3.5 h-3.5" />}
+            onClick={() => setQrBarber(row.barber)}
+          >
+            QR
+          </Button>
           <Button
             size="sm"
             variant="secondary"
@@ -855,6 +866,21 @@ export default function PersonalPage() {
           </div>
         </form>
       </Modal>
+
+      <QrBookingModal
+        open={Boolean(qrBarber)}
+        onClose={() => setQrBarber(null)}
+        title={qrBarber ? `${isEs ? 'QR de Citas ·' : 'Booking QR ·'} ${qrBarber.name}` : ''}
+        subtitle={
+          qrBarber
+            ? isEs
+              ? `Al escanear este QR, el cliente agendará directo con ${qrBarber.name} en ${branchNameMap[qrBarber.branchId] ?? qrBarber.branchId}.`
+              : `Scanning this QR preselects ${qrBarber.name} at ${branchNameMap[qrBarber.branchId] ?? qrBarber.branchId}.`
+            : undefined
+        }
+        bookingPath={qrBarber ? `/booking/${qrBarber.branchId}?barber=${qrBarber.id}` : '/booking/recreo'}
+        fileName={qrBarber ? `qr-${qrBarber.id}.png` : 'barber-qr.png'}
+      />
     </div>
   );
 }

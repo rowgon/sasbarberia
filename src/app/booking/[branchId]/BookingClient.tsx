@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { useParams, useRouter } from 'next/navigation';
+import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import {
   AlertTriangle,
   Building2,
@@ -41,6 +41,8 @@ export function BookingClient() {
   const { branches, services, barbers, appointments, addAppointment } = useBarberOS();
   const params = useParams();
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const barberParam = searchParams.get('barber') ?? '';
   const isEs = locale === 'es';
 
   const initialBranchId = (params.branchId as BranchId) || branches[0]?.id || 'recreo';
@@ -86,10 +88,14 @@ export function BookingClient() {
   }, [branchServices, formServiceId]);
 
   useEffect(() => {
+    if (barberParam && branchBarbers.some((b) => b.id === barberParam)) {
+      setFormBarberId(barberParam);
+      return;
+    }
     if (branchBarbers.length > 0 && !branchBarbers.some((b) => b.id === formBarberId)) {
       setFormBarberId(branchBarbers[0].id);
     }
-  }, [branchBarbers, formBarberId]);
+  }, [branchBarbers, formBarberId, barberParam]);
 
   const selectedService = useMemo(
     () => branchServices.find((s) => s.id === formServiceId),
@@ -327,6 +333,12 @@ export function BookingClient() {
               <Building2 className="w-3 h-3" />
               {branch.name}
             </Badge>
+            {barberParam && selectedBarber && (
+              <Badge variant="success" className="self-start sm:self-center shrink-0 inline-flex items-center gap-1">
+                <Scissors className="w-3 h-3" />
+                {selectedBarber.name}
+              </Badge>
+            )}
           </div>
         </Card>
 

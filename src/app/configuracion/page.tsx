@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   Globe,
   Plus,
+  QrCode,
   Sliders,
   Trash2,
 } from 'lucide-react';
@@ -20,11 +21,12 @@ import {
   CardTitle,
   Input,
   Modal,
+  QrBookingModal,
   Select,
 } from '@/components/ui';
 import { useBarberOS } from '@/context/BarberOSContext';
 import { useLocale } from '@/i18n/LocaleContext';
-import type { BranchId } from '@/types/barberos';
+import type { Branch, BranchId } from '@/types/barberos';
 
 export default function ConfiguracionPage() {
   const { locale, setLocale } = useLocale();
@@ -56,6 +58,7 @@ export default function ConfiguracionPage() {
   }, [branches]);
 
   const [isBranchModalOpen, setIsBranchModalOpen] = useState(false);
+  const [qrBranch, setQrBranch] = useState<Branch | null>(null);
   const [newBranchName, setNewBranchName] = useState('');
   const [newBranchAddress, setNewBranchAddress] = useState('');
   const [newBranchPhone, setNewBranchPhone] = useState('');
@@ -193,6 +196,15 @@ export default function ConfiguracionPage() {
                     </CardDescription>
                   </div>
                   <div className="flex items-center gap-2">
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="secondary"
+                      leftIcon={<QrCode className="w-3.5 h-3.5" />}
+                      onClick={() => setQrBranch(branch)}
+                    >
+                      QR
+                    </Button>
                     {isActive ? (
                       <Badge variant="success" dot>
                         {isEs ? 'Sucursal activa' : 'Active branch'}
@@ -452,6 +464,21 @@ export default function ConfiguracionPage() {
           </div>
         </form>
       </Modal>
+
+      <QrBookingModal
+        open={Boolean(qrBranch)}
+        onClose={() => setQrBranch(null)}
+        title={qrBranch ? `${isEs ? 'QR de Citas ·' : 'Booking QR ·'} ${qrBranch.name}` : ''}
+        subtitle={
+          qrBranch
+            ? isEs
+              ? `Imprime este QR para recepción o redes sociales. Lleva directo al agendador de ${qrBranch.name}.`
+              : `Print this QR for front desk or social media. Opens the booking wizard for ${qrBranch.name}.`
+            : undefined
+        }
+        bookingPath={qrBranch ? `/booking/${qrBranch.id}` : '/booking/recreo'}
+        fileName={qrBranch ? `qr-sede-${qrBranch.id}.png` : 'sede-qr.png'}
+      />
     </div>
   );
 }
